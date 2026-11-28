@@ -14,10 +14,10 @@ export default function SiteLayout() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-lg font-bold text-white">
-              N
+              T
             </span>
             <span className="font-display text-xl font-extrabold tracking-tight text-primary">
-              nishin<span className="text-accent">.</span>local
+              Thumbly<span className="text-accent">.</span>In
             </span>
           </Link>
           <nav className="hidden items-center gap-8 text-sm font-semibold text-body md:flex">

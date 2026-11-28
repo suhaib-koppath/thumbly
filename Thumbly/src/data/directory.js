@@ -1,11 +1,83 @@
 export const categories = [
-  { name: 'Home cleaning', icon: '🧹', keywords: ['cleaning', 'deep clean', 'housekeeping'] }, { name: 'Coconut climbing', icon: '🌴', keywords: ['coconut', 'harvesting', 'tree cleaning'] },
-  { name: 'Electricians', icon: '⚡', keywords: ['electrician', 'wiring', 'repair'] }, { name: 'Plumbers', icon: '🔧', keywords: ['plumber', 'pipes', 'water'] },
-  { name: 'Farming workers', icon: '🌾', keywords: ['farm', 'field', 'agriculture'] }, { name: 'Grinding / milling', icon: '⚙️', keywords: ['grinding', 'milling', 'flour'] },
-  { name: 'Carpentry', icon: '🪚', keywords: ['carpenter', 'wood', 'furniture'] }, { name: 'Tree cutting', icon: '🪵', keywords: ['tree', 'wood cutting', 'cutting'] },
-  { name: 'Painting', icon: '🖌️', keywords: ['painter', 'painting', 'walls'] }, { name: 'Welding', icon: '🔥', keywords: ['welder', 'metalwork', 'welding'] }, { name: 'Vehicle repair', icon: '🛵', keywords: ['vehicle', 'bike', 'mechanic'] },
-  { name: 'Garden workers', icon: '🌱', keywords: ['garden', 'grass', 'landscaping'] }, { name: 'Other services', icon: '🧰', keywords: ['helper', 'loading', 'delivery'] },
-]
+  { 
+    name: 'Home cleaning', 
+    icon: '🧹', 
+    keywords: ['cleaning', 'deep clean', 'housekeeping'],
+    imageUrl: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80' 
+  },
+  { 
+    name: 'Coconut climbing', 
+    icon: '🌴', 
+    keywords: ['coconut', 'harvesting', 'tree cleaning'],
+    imageUrl: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80' 
+  },
+  { 
+    name: 'Electricians', 
+    icon: '⚡', 
+    keywords: ['electrician', 'wiring', 'repair'],
+    imageUrl: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=800&q=80' 
+  },
+  { 
+    name: 'Plumbers', 
+    icon: '🔧', 
+    keywords: ['plumber', 'pipes', 'water'],
+    imageUrl: 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=800&q=80' 
+  },
+  { 
+    name: 'Farming workers', 
+    icon: '🌾', 
+    keywords: ['farm', 'field', 'agriculture'],
+    imageUrl: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=80' 
+  },
+  { 
+    name: 'Grinding / milling', 
+    icon: '⚙️', 
+    keywords: ['grinding', 'milling', 'flour'],
+    imageUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80' 
+  },
+  // { 
+  //   name: 'Carpentry', 
+  //   icon: '🪚', 
+  //   keywords: ['carpenter', 'wood', 'furniture'],
+  //   imageUrl: 'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=800&q=80' 
+  // },
+  { 
+    name: 'Tree cutting', 
+    icon: '🪵', 
+    keywords: ['tree', 'wood cutting', 'cutting'],
+    imageUrl: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80' 
+  },
+  { 
+    name: 'Painting', 
+    icon: '🖌️', 
+    keywords: ['painter', 'painting', 'walls'],
+    imageUrl: 'https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=800&q=80' 
+  },
+  { 
+    name: 'Welding', 
+    icon: '🔥', 
+    keywords: ['welder', 'metalwork', 'welding'],
+    imageUrl: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=800&q=80' 
+  },
+  { 
+    name: 'Vehicle repair', 
+    icon: '🛵', 
+    keywords: ['vehicle', 'bike', 'mechanic'],
+    imageUrl: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80' 
+  },
+  { 
+    name: 'Garden workers', 
+    icon: '🌱', 
+    keywords: ['garden', 'grass', 'landscaping'],
+    imageUrl: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=800&q=80' 
+  },
+  { 
+    name: 'Other services', 
+    icon: '🧰', 
+    keywords: ['helper', 'loading', 'delivery'],
+    imageUrl: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80' 
+  },
+];
 export const providers = [
   { id: 'abdul-rahman', name: 'Abdul Rahman', specialty: 'Coconut tree climber', category: 'Coconut climbing', location: 'Kottayam, Kerala', experience: '8 years', image: 'https://images.unsplash.com/photo-1605000797499-95a51c5269ae?auto=format&fit=crop&w=800&q=80', phone: '+919876543210', tags: ['Harvesting', 'Tree cleaning'], available: true, rating: '4.9', reviews: '24 reviews', description: 'Careful and experienced climber for coconut harvesting and tree maintenance.' },
   { id: 'anitha-thomas', name: 'Anitha Thomas', specialty: 'Home cleaning specialist', category: 'Home cleaning', location: 'Changanassery, Kerala', experience: '5 years', image: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80', phone: '+919876543211', tags: ['Deep cleaning', 'Housekeeping'], available: true, rating: '4.8', reviews: '18 reviews', description: 'Friendly home cleaning for apartments, houses and move-in days.' },

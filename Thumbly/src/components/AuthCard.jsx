@@ -17,9 +17,9 @@ export default function AuthCard({
           className="mb-8 sm:mb-2 inline-flex items-center gap-2 font-display text-lg font-extrabold text-primary"
         >
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-white">
-            N
+            T
           </span>
-          nishin.local
+          Thumbly.In
         </Link>
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-heading">
           {title}

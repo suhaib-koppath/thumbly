@@ -1,21 +1,44 @@
+import { ArrowRight, Users } from "lucide-react";
 import { categories } from "../data/directory";
 import { Link } from "react-router-dom";
 export default function CategoryGrid() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 sm:gap-3 gap-1 sm:grid-cols-3 lg:grid-cols-4">
       {categories.map((item) => (
         <Link
           key={item.name}
           to={`/services?category=${encodeURIComponent(item.name)}`}
-          className="group rounded-2xl border border-border bg-surface p-4 transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg"
+          className=" hover:sm:rotate-1 duration-100 group rounded-2xl border border-border bg-surface sm:p-3 p-2 transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg"
         >
-          <span className="mb-5 grid h-11 w-11 place-items-center rounded-xl bg-primary-light text-2xl">
+          {/* <span className="mb-5 grid h-11 w-11 place-items-center rounded-xl bg-primary-light text-2xl">
             {item.icon}
-          </span>
-          <p className="text-sm font-bold leading-5 text-heading">
-            {item.name}
-          </p>
-          <p className="mt-1 text-xs text-muted">Browse workers</p>
+          </span> */}
+          <div className="relative">
+            <img
+              className="h-30 sm:h-40 w-full rounded-md"
+              src={item.imageUrl}
+              alt={item.name}
+              srcset=""
+            />
+            <div className="py-1 px-2 flex items-end absolute top-0 left-0 h-30 sm:h-40 w-full bg-gradient-to-t from-black/50 via-black/10 to-transparent">
+              {" "}
+              <p className="mb-2 text-sm sm:text-lg sm:text-md font-extrabold leading-5 text-white">
+                {item.name}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between">
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+              <Users size={15} />
+              {/* {workerCount} sample {workerCount === 1 ? "worker" : "workers"} */}
+              workers
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-primary">
+              View details
+              <ArrowRight size={15} />
+            </span>
+          </div>
         </Link>
       ))}
     </div>

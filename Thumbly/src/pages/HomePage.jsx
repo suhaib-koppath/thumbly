@@ -43,7 +43,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="relative">
-            <div className="absolute -bottom-5 -left-5 z-10 flex items-center gap-3 rounded-2xl bg-surface px-4 py-3 shadow-xl">
+            <div className="hidden sm:block  absolute -bottom-5 -left-5 z-10 flex items-center gap-3 rounded-2xl bg-surface px-4 py-3 shadow-xl">
               <div className="grid h-9 w-9 place-items-center rounded-full bg-primary-light text-primary">
                 <Users size={18} />
               </div>
@@ -53,14 +53,14 @@ export default function HomePage() {
               </div>
             </div>
             <img
-              className="h-80 w-full rounded-[2rem] object-cover shadow-2xl lg:h-[26rem]"
+              className="hidden sm:block h-80 w-full rounded-[2rem] object-cover shadow-2xl lg:h-[26rem]"
               src="https://images.unsplash.com/photo-1595846519845-68e298c2edd8?auto=format&fit=crop&w=1100&q=85"
               alt="Farmer working in a green field"
             />
             <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-t from-primary/40 to-transparent" />
           </div>
         </div>
-        <div className="mx-auto mt-14 max-w-7xl lg:mt-20">
+        <div className="mx-auto mt-0 sm:mt-14 max-w-7xl lg:mt-20">
           <SearchPanel
             query={query}
             setQuery={setQuery}
@@ -74,7 +74,7 @@ export default function HomePage() {
           />
         </div>
       </section>
-      <section id="categories" className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
+      <section id="categories" className="mx-auto max-w-7xl px-3 sm:px-5 py-20 lg:px-8">
         <div className="mb-8">
           <p className="mb-2 text-xs font-extrabold uppercase tracking-[.18em] text-accent">
             Browse by need
@@ -113,7 +113,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section
+      {/* <section
         id="how-it-works"
         className="mx-auto max-w-7xl px-5 py-20 lg:px-8"
       >
@@ -151,7 +151,7 @@ export default function HomePage() {
             ))}
           </div>
         </div>
-      </section>
+      </section> */}
     </main>
   );
 }

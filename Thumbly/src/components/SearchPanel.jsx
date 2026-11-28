@@ -1,6 +1,8 @@
 import { MapPin, Search } from "lucide-react";
 import { locations } from "../data/directory";
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { getAllLocations } from "../features/location/location";
 
 export default function SearchPanel({
   query,
@@ -10,7 +12,23 @@ export default function SearchPanel({
   onSearch,
 }) {
   const [allLocations, setAllLocations] = useState([]);
-  useEffect(() => {}, []);
+  useEffect(() => {
+    fetchLocations();
+  }, []);
+  const fetchLocations = async () => {
+    try {
+      const locations = await getAllLocations()
+      console.log(locations?.data);
+      setAllLocations(locations?.data)
+      
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "location fetch failed",
+      );
+    }
+  };
 
   return (
     <form
@@ -38,8 +56,8 @@ export default function SearchPanel({
           onChange={(e) => setLocation(e.target.value)}
           className="w-full bg-transparent text-sm text-heading outline-none"
         >
-          {locations.map((item) => (
-            <option key={item}>{item}</option>
+          {allLocations.map((location) => (
+            <option key={location._id}>{location?.place}</option>
           ))}
         </select>
       </label>

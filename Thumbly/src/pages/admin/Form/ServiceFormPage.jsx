@@ -61,19 +61,11 @@ export default function ServiceFormPage() {
         district: "Kottayam",
         state: "Kerala",
       },
-    ],
-    []
+    ]
   );
 
   // Form state
-  const [serviceFormData, setServiceFormData] = useState<{
-    name,
-    isActive,
-    description,
-    imageFile,
-    providerIds,
-    locations,
-  }>({
+  const [serviceFormData, setServiceFormData] = useState({
     name: "",
     isActive: true,
     description: "",
@@ -82,13 +74,13 @@ export default function ServiceFormPage() {
     locations: ["l2", "l1"],
   });
 
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imagePreview, setImagePreview] = useState(null);
   const [providerSearch, setProviderSearch] = useState("");
   const [locationSearch, setLocationSearch] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const fileInputRef = useRef(null);
 
   // Filter providers by name or phone
   const filteredProviders = useMemo(() => {
