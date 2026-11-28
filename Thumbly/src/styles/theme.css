@@ -1,0 +1,25 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #123c3a;
+  --color-primary-hover: #0d302e;
+  --color-primary-light: #e5f3ef;
+  --color-accent: #f2a65a;
+  --color-accent-hover: #e79443;
+  --color-background: #f7f7f4;
+  --color-surface: #ffffff;
+  --color-heading: #1e2926;
+  --color-body: #59645f;
+  --color-muted: #87918b;
+  --color-border: #e5e9e5;
+  --font-display: 'Manrope', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+}
+
+@layer base {
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--color-background); color: var(--color-heading); font-family: var(--font-body); }
+  button, input, select { font: inherit; }
+}

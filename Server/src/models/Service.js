@@ -1,0 +1,58 @@
+const mongoose = require("mongoose");
+
+
+const serviceSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+      lowercase: true,
+    },
+
+    slug: {
+      type: String,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+
+    description: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    locations: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Location",
+      },
+    ],
+
+    // providerIds: [
+    //   {
+    //     type: mongoose.Schema.Types.ObjectId,
+    //     ref: "Provider",
+    //   },
+    // ],
+
+    imageUrl: {
+      type: String,
+      required: true,
+      default: "",
+    },
+
+    imageKey: {
+      type: String,
+      default: "",
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+const Service = mongoose.model("Service", serviceSchema);
+
+module.exports = Service;
