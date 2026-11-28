@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState} from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
 import AdminMultiSelect from "../../components/AdminMultiSelect";
@@ -8,35 +8,8 @@ import {
   createAdminId,
   useAdminData,
 } from "../../components/AdminDataProvider";
-import type {
-  AdminEntity,
-  AdminLocation,
-  AdminProvider,
-  AdminService,
-  AdminUser,
-  RecordStatus,
-} from "../../data/adminData";
 
-type Draft = {
-  title: string;
-  name: string;
-  district: string;
-  state: string;
-  country: string;
-  description: string;
-  image: string;
-  locations: string[];
-  providerIds: string[];
-  status: RecordStatus;
-  email: string;
-  phone: string;
-  eligibleServiceIds: string[];
-  serviceIds: string[];
-  locationIds: string[];
-  latitude: string;
-  longitude: string;
-};
-const emptyDraft = (): Draft => ({
+const emptyDraft = () => ({
   title: "",
   name: "",
   district: "",
@@ -55,16 +28,16 @@ const emptyDraft = (): Draft => ({
   latitude: "9.5916",
   longitude: "76.5222",
 });
-const entityLabels: Record<AdminEntity, string> = {
+const entityLabels = {
   services: "Service",
   users: "User",
   "service-providers": "Service provider",
   locations: "Location",
 };
-function fromRecord(entity: AdminEntity, value: unknown): Draft {
+function fromRecord(entity, value) {
   const draft = emptyDraft();
   if (entity === "services") {
-    const item = value as AdminService;
+    const item = value ;
     return {
       ...draft,
       title: item.title,
@@ -76,7 +49,7 @@ function fromRecord(entity: AdminEntity, value: unknown): Draft {
     };
   }
   if (entity === "users") {
-    const item = value as AdminUser;
+    const item = value;
     return {
       ...draft,
       name: item.name,
@@ -87,7 +60,7 @@ function fromRecord(entity: AdminEntity, value: unknown): Draft {
     };
   }
   if (entity === "service-providers") {
-    const item = value as AdminProvider;
+    const item = value ;
     return {
       ...draft,
       name: item.name || "",
@@ -98,7 +71,7 @@ function fromRecord(entity: AdminEntity, value: unknown): Draft {
       status: item.status,
     };
   }
-  const item = value as AdminLocation;
+  const item = value ;
   return {
     ...draft,
     name: item.name,
@@ -113,9 +86,6 @@ function fromRecord(entity: AdminEntity, value: unknown): Draft {
 function Field({
   label,
   children,
-}: {
-  label: string;
-  children: React.ReactNode;
 }) {
   return (
     <label className="block text-sm font-semibold text-slate-700">
@@ -131,7 +101,7 @@ export default function AdminRecordFormPage() {
   const { entity: routeEntity, id } = useParams();
   const navigate = useNavigate();
   const { data, save } = useAdminData();
-  const entity = routeEntity as AdminEntity;
+  const entity = routeEntity ;
   const valid = [
     "services",
     "users",
@@ -140,7 +110,7 @@ export default function AdminRecordFormPage() {
   ].includes(entity);
   const record =
     valid && id ? data[entity].find((item) => item.id === id) : undefined;
-  const [draft, setDraft] = useState<Draft>(() =>
+  const [draft, setDraft] = useState(() =>
     record ? fromRecord(entity, record) : emptyDraft(),
   );
   const [error, setError] = useState("");
@@ -189,10 +159,10 @@ export default function AdminRecordFormPage() {
         </Link>
       </div>
     );
-  function set<K extends keyof Draft>(key: K, value: Draft[K]) {
+  function set(key, value) {
     setDraft((current) => ({ ...current, [key]: value }));
   }
-  async function reverseGeocode(latitude: number, longitude: number) {
+  async function reverseGeocode(latitude, longitude) {
     setPlaceStatus("Looking up place…");
     try {
       const response = await fetch(
@@ -200,10 +170,7 @@ export default function AdminRecordFormPage() {
         { headers: { Accept: "application/json" } },
       );
       if (!response.ok) throw new Error("Lookup unavailable");
-      const result = (await response.json()) as {
-        address?: Record<string, string>;
-        name?: string;
-      };
+      const result = (await response.json()) 
       const address = result.address || {};
       const place =
         address.suburb ||
@@ -232,7 +199,7 @@ export default function AdminRecordFormPage() {
       );
     }
   }
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event) {
     event.preventDefault();
     setError("");
     if (entity === "locations") {
@@ -247,10 +214,10 @@ export default function AdminRecordFormPage() {
         return;
       }
     }
-    let value: AdminService | AdminUser | AdminProvider | AdminLocation;
+    let value;
     const idValue = record?.id || createAdminId(entity);
     const createdAt =
-      (record as { createdAt: string } | undefined)?.createdAt ||
+      record?.createdAt ||
       new Date().toISOString().slice(0, 10);
     if (entity === "services")
       value = {
@@ -284,7 +251,7 @@ export default function AdminRecordFormPage() {
         );
         return;
       }
-      const previous = record as AdminProvider | undefined;
+      const previous = record
       value = {
         id: idValue,
         userId: previous?.userId,
@@ -366,7 +333,7 @@ export default function AdminRecordFormPage() {
                 <select
                   value={draft.status}
                   onChange={(event) =>
-                    set("status", event.target.value as RecordStatus)
+                    set("status", event.target.value )
                   }
                   className={`${textClass()} bg-white`}
                 >
@@ -425,7 +392,7 @@ export default function AdminRecordFormPage() {
                 <select
                   value={draft.status}
                   onChange={(event) =>
-                    set("status", event.target.value as RecordStatus)
+                    set("status", event.target.value )
                   }
                   className={`${textClass()} bg-white`}
                 >
@@ -499,7 +466,7 @@ export default function AdminRecordFormPage() {
                 <select
                   value={draft.status}
                   onChange={(event) =>
-                    set("status", event.target.value as RecordStatus)
+                    set("status", event.target.value )
                   }
                   className={`${textClass()} bg-white`}
                 >
@@ -583,7 +550,7 @@ export default function AdminRecordFormPage() {
                 <select
                   value={draft.status}
                   onChange={(event) =>
-                    set("status", event.target.value as RecordStatus)
+                    set("status", event.target.value )
                   }
                   className={`${textClass()} bg-white`}
                 >

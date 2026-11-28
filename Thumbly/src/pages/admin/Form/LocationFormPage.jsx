@@ -22,11 +22,7 @@ const DEFAULT_LNG = 76.1912;
  * place search (Nominatim), reverse geocoding for place/district/state,
  * manual lat/lng sync, and GeoJSON [lng, lat] payload.
  */
-export default function CreateLocationPage({
-  onBack,
-  onCancel,
-  onSubmitLocation,
-}) {
+export default function CreateLocationPage() {
   const [formData, setFormData] = useState({
     name: "Pattambi",
     district: "Palakkad",

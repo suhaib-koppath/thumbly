@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../components/AuthCard";
 import GoogleAuthButton from "../components/GoogleAuthButton";
@@ -9,7 +9,7 @@ import toast from "react-hot-toast";
 export default function LoginPage() {
   const navigate = useNavigate();
   const {setUser} = useAuth()
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email") || "");

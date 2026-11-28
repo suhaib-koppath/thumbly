@@ -1,20 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import SiteLayout from "./components/SiteLayout";
 import HomePage from "./pages/HomePage";
-import ServicesPage from "./pages/ServicesPage";
-import ProviderPage from "./pages/ProviderPage";
-import ServiceDetailsPage from "./pages/ServiceDetailsPage";
-import LoginPage from "./pages/LoginPage";
-import RegisterPage from "./pages/RegisterPage";
-import ForgotPasswordPage from "./pages/ForgotPasswordPage";
-import OtpVerificationPage from "./pages/OtpVerificationPage";
-import GoogleCallbackPage from "./pages/GoogleCallbackPage";
-import AboutPage from "./pages/AboutPage";
-import ContactPage from "./pages/ContactPage";
 import DemoAuthProvider from "./components/DemoAuthProvider";
-import AdminAuthProvider from "./components/AdminAuthProvider";
 import AdminDataProvider from "./components/AdminDataProvider";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
+import { Toaster } from "react-hot-toast";
+import { AuthProvider } from "./context/authContext";
 import AdminLayout from "./components/AdminLayout";
 import AdminLoginPage from "./pages/AdminLoginPage";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
@@ -24,11 +15,19 @@ import ProvidersListPage from "./pages/admin/ProvidersListPage";
 import LocationsListPage from "./pages/admin/LocationsListPage";
 import AdminRecordFormPage from "./pages/admin/AdminRecordFormPage";
 import ServiceFormPage from "./pages/admin/Form/ServiceFormPage";
-import LocationFormPage from "./pages/admin/Form/LocationFormPage";
 import CreateServiceProviderPage from "./pages/admin/Form/ServiceProviderFormPage";
-import { Toaster } from "react-hot-toast";
-import { AuthProvider } from "./context/authContext";
-
+import ServiceDetailsPage from "./pages/ServiceDetailsPage";
+import OtpVerificationPage from "./pages/OtpVerificationPage";
+import ServicesPage from "./pages/ServicesPage";
+import ProviderPage from "./pages/ProviderPage";
+import AboutPage from "./pages/AboutPage";
+import ContactPage from "./pages/ContactPage";
+import GoogleCallbackPage from "./pages/GoogleCallbackPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import AdminAuthProvider from "./components/AdminAuthProvider";
+import LocationFormPage from "./pages/admin/Form/LocationFormPage"
 export default function App() {
   return (
     <DemoAuthProvider>
@@ -93,13 +92,13 @@ export default function App() {
                   <Route path="/providers/:id" element={<ProviderPage />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/contact" element={<ContactPage />} />
-                  <Route path="/verify-otp" element={<OtpVerificationPage />} />
                   <Route
                     path="/auth/google/callback"
                     element={<GoogleCallbackPage />}
                   />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Route>
+                <Route path="/verify-otp" element={<OtpVerificationPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route

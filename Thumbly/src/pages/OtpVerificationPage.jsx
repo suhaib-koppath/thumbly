@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AuthCard from "../components/AuthCard";
 import toast from "react-hot-toast";
@@ -16,7 +16,7 @@ export default function OtpVerificationPage() {
   
     const { setUser } = useAuth();
   
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event) {
     event.preventDefault();
     if (!/^\d{6}$/.test(otp)) {
       toast.error("Enter the 6-digit verification code.");
@@ -30,17 +30,17 @@ console.log(data);
         setUser(data.user);
         localStorage.setItem("token",data.token)
       }
-      const message = (data as { message?: string })?.message || "Verify";
+      const message = data?.message || "Verify";
       toast.success(message);
       navigate(`/`);
 
     } catch (error) {
       const apiMessage =
-        (error as { response?: { data?: { message?: string } } })?.response
+        error?.response
           ?.data?.message ||
         (error instanceof Error ? error.message : "Verification failed.");
       // setErroorr(apiMessage);
-      console.log((error as { response?: { data?: {} } })?.response?.data);
+      console.log(error?.response?.data);
 
       toast.error(apiMessage);
     }

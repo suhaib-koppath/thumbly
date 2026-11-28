@@ -67,12 +67,12 @@ export default function ServiceFormPage() {
 
   // Form state
   const [serviceFormData, setServiceFormData] = useState<{
-    name: string;
-    isActive: boolean;
-    description: string;
-    imageFile: File | null;
-    providerIds: string[];
-    locations: string[];
+    name,
+    isActive,
+    description,
+    imageFile,
+    providerIds,
+    locations,
   }>({
     name: "",
     isActive: true,
@@ -119,7 +119,7 @@ export default function ServiceFormPage() {
   };
 
   // Validate, store, and display preview of selected image file
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -140,7 +140,7 @@ export default function ServiceFormPage() {
   };
 
   // Toggle provider ID immutably inside serviceFormData.providerIds
-  const toggleProvider = (providerId: string) => {
+  const toggleProvider = (providerId) => {
     setServiceFormData((prev) => {
       const exists = prev.providerIds.includes(providerId);
       const updatedIds = exists
@@ -151,7 +151,7 @@ export default function ServiceFormPage() {
   };
 
   // Toggle location ID immutably inside serviceFormData.locations
-  const toggleLocation = (locationId: string) => {
+  const toggleLocation = (locationId) => {
     setServiceFormData((prev) => {
       const exists = prev.locations.includes(locationId);
       const updatedLocations = exists
@@ -162,7 +162,7 @@ export default function ServiceFormPage() {
   };
 
   // Handle form submit and log created service details to console
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!serviceFormData.name.trim()) {
@@ -215,11 +215,11 @@ export default function ServiceFormPage() {
   // Resolve selected objects for rendering chips
   const selectedProviders = serviceFormData.providerIds
     .map((id) => providersList.find((p) => p._id === id))
-    .filter((item): item is (typeof providersList)[number] => Boolean(item));
+    .filter((item)=> Boolean(item));
 
   const selectedLocations = serviceFormData.locations
     .map((id) => locationsList.find((l) => l._id === id))
-    .filter((item): item is (typeof locationsList)[number] => Boolean(item));
+    .filter((item)=> Boolean(item));
 
   return (
     <div className="min-h-screen bg-slate-50/70 px-4 py-6 text-slate-900">

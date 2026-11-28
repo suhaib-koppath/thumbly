@@ -9,35 +9,7 @@ import {
   X,
 } from "lucide-react";
 
-export interface ServiceOption {
-  _id: string;
-  name: string;
-  code?: string;
-}
 
-export interface LocationOption {
-  _id: string;
-  name: string;
-  district: string;
-  state: string;
-}
-
-export interface ServiceProviderPayload {
-  name: string;
-  phone: string;
-  isActive: boolean;
-  services: string[];
-  locations: string[];
-  profileImage: File | null;
-}
-
-interface CreateServiceProviderPageProps {
-  services?: ServiceOption[];
-  locations?: LocationOption[];
-  onBack?: () => void;
-  onCancel?: () => void;
-  onSubmitProvider?: (payload: ServiceProviderPayload) => Promise<void> | void;
-}
 
 /**
  * Admin Create Service Provider form page in TypeScript (.tsx).
@@ -50,9 +22,9 @@ export default function CreateServiceProviderPage({
   onBack,
   onCancel,
   onSubmitProvider,
-}: CreateServiceProviderPageProps) {
+}) {
   // Default service options matching the screenshot
-  const serviceOptions = useMemo<ServiceOption[]>(
+  const serviceOptions = useMemo(
     () =>
       externalServices ?? [
         { _id: "s101", name: "Electrical Work", code: "S101" },
@@ -64,7 +36,7 @@ export default function CreateServiceProviderPage({
   );
 
   // Default location options including Pattambi, Palakkad, Kerala
-  const locationOptions = useMemo<LocationOption[]>(
+  const locationOptions = useMemo(
     () =>
       externalLocations ?? [
         { _id: "l1", name: "Pattambi", district: "Palakkad", state: "Kerala" },
@@ -89,8 +61,8 @@ export default function CreateServiceProviderPage({
     phone: "",
     isActive: true,
     services: ["s101", "s102"],
-    locations: [] as string[],
-    profileImage: null as File | null,
+    locations: [] ,
+    profileImage: null 
   });
 
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
@@ -130,7 +102,7 @@ export default function CreateServiceProviderPage({
   };
 
   // Pick image file via e.target.files?.[0], validate, and display preview
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (e) => {
     const file = e.target.files?.[0] ?? null;
     if (!file) return;
 
@@ -156,7 +128,7 @@ export default function CreateServiceProviderPage({
   };
 
   // Toggle service selection immutably
-  const toggleService = (serviceId: string) => {
+  const toggleService = (serviceId) => {
     setFormData((prev) => {
       const exists = prev.services.includes(serviceId);
       const nextServices = exists
@@ -167,7 +139,7 @@ export default function CreateServiceProviderPage({
   };
 
   // Toggle location selection immutably
-  const toggleLocation = (locationId: string) => {
+  const toggleLocation = (locationId) => {
     setFormData((prev) => {
       const exists = prev.locations.includes(locationId);
       const nextLocations = exists
@@ -178,7 +150,7 @@ export default function CreateServiceProviderPage({
   };
 
   // Submit handler: logs form payload to console and calls optional parent handler
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!formData.name.trim()) {
@@ -190,7 +162,7 @@ export default function CreateServiceProviderPage({
     setSubmitting(true);
 
     try {
-      const payload: ServiceProviderPayload = {
+      const payload = {
         name: formData.name.trim(),
         phone: formData.phone.trim(),
         isActive: formData.isActive,
@@ -220,11 +192,11 @@ export default function CreateServiceProviderPage({
 
   const selectedServices = formData.services
     .map((id) => serviceOptions.find((s) => s._id === id))
-    .filter((item): item is ServiceOption => Boolean(item));
+    .filter((item) => Boolean(item));
 
   const selectedLocations = formData.locations
     .map((id) => locationOptions.find((l) => l._id === id))
-    .filter((item): item is LocationOption => Boolean(item));
+    .filter((item) => Boolean(item));
 
   return (
     <div className="min-h-screen bg-slate-50/70 px-4 py-6 text-slate-900">

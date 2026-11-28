@@ -178,7 +178,7 @@ export default function ProvidersListPage({}) {
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-slate-300 focus:outline-none sm:w-40"
               >
                 <option value="all">All services</option>
-                {serviceOptions.map((service:any) => (
+                {serviceOptions.map((service) => (
                   <option key={service} value={service}>
                     {service}
                   </option>
@@ -192,7 +192,7 @@ export default function ProvidersListPage({}) {
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-slate-300 focus:outline-none sm:w-40"
               >
                 <option value="all">All locations</option>
-                {locationOptions.map((loc:any) => (
+                {locationOptions.map((loc) => (
                   <option key={loc} value={loc}>
                     {loc}
                   </option>
@@ -344,7 +344,7 @@ export default function ProvidersListPage({}) {
  * Normalize string, array of strings, or array of populated objects ({ name } / { title })
  * into a clean array of display labels.
  */
-function normalizeList(value:any) {
+function normalizeList(value) {
   if (!value) return [];
   const arr = Array.isArray(value) ? value : [value];
   return arr
@@ -361,7 +361,7 @@ function normalizeList(value:any) {
 /**
  * Format ISO or YYYY-MM-DD date string cleanly.
  */
-function formatDate(dateValue:any) {
+function formatDate(dateValue) {
   if (!dateValue) return "—";
   const str = String(dateValue);
   return str.includes("T") ? str.split("T")[0] : str;

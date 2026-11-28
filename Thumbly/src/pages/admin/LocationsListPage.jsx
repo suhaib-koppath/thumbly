@@ -1,104 +1,99 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import AdminRecordsPage from "../../components/AdminRecordsPage";
 import { Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-
-/**
- * Admin Services directory table page.
- * Supports search, status filter, pagination, and row actions (edit, delete, view).
- */
-export default function ServicesListPage() {
-    const navigate = useNavigate()
-  // Fallback demo records matching the screenshot when no external services array is passed
-  const initialServices = [
-    {
-      _id: "1",
-      name: "Electrical Work",
-      description: "Home wiring, fittings and electrical repairs.",
-      providerIds: [],
-      locations: ["Kottayam", "Changanassery"],
-      isActive: true,
-      createdAt: "2026-11-10",
-    },
-    {
-      _id: "2",
-      name: "Plumbing",
-      description: "Pipe repairs, taps and household plumbing.",
-      providerIds: [],
-      locations: ["Kottayam", "Kumarakom"],
-      isActive: true,
-      createdAt: "2026-11-12",
-    },
-    {
-      _id: "3",
-      name: "Home Cleaning",
-      description: "Regular housekeeping and deep cleaning.",
-      providerIds: [],
-      locations: ["Changanassery", "Kumarakom"],
-      isActive: true,
-      createdAt: "2026-11-14",
-    },
-    {
-      _id: "4",
-      name: "Coconut Climbing",
-      description: "Harvesting and coconut tree maintenance.",
-      providerIds: [],
-      locations: ["Kottayam"],
-      isActive: false,
-      createdAt: "2026-11-16",
-    },
-  ];
-
-  const [rows, setRows] = useState(initialServices);
+export default function LocationsListPage({
+}) {
+  // Fallback demo records matching the screenshot when no external list is passed
+  const initialLocations = [
+        {
+          _id: "1",
+          name: "Kottayam",
+          district: "Kottayam",
+          state: "Kerala",
+          country: "India",
+          coordinates: { type: "Point", coordinates: [76.5222, 9.5916] },
+          isActive: true,
+          createdAt: "2026-11-05",
+        },
+        {
+          _id: "2",
+          name: "Changanassery",
+          district: "Kottayam",
+          state: "Kerala",
+          country: "India",
+          coordinates: { type: "Point", coordinates: [76.55, 9.4667] },
+          isActive: true,
+          createdAt: "2026-11-06",
+        },
+        {
+          _id: "3",
+          name: "Kumarakom",
+          district: "Kottayam",
+          state: "Kerala",
+          country: "India",
+          coordinates: { type: "Point", coordinates: [76.43, 9.6175] },
+          isActive: true,
+          createdAt: "2026-11-07",
+        },
+      ]
+        const [rows, setRows] = useState(initialLocations);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all"); // "all" | "active" | "inactive"
   const [page, setPage] = useState(1);
   const pageSize = 6;
 
-  // Sync local rows when parent passes updated services
-  useEffect(() => {}, []);
+  // Sync rows when parent passes updated locations array
+  useEffect(() => {
+   
+  }, []);
 
-  // Reset pagination to page 1 when search query or status filter changes
+  // Reset to page 1 whenever search or status filter changes
   useEffect(() => {
     setPage(1);
   }, [searchQuery, statusFilter]);
 
-  // Filter services by search input and status dropdown
-  const filteredServices = useMemo(() => {
+  // Filter rows by search text and status dropdown
+  const filteredLocations = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
-    return rows.filter((service) => {
-      const active = Boolean(service.isActive);
-      if (statusFilter === "active" && !active) return false;
-      if (statusFilter === "inactive" && active) return false;
+    return rows.filter((item) => {
+      const isActive = Boolean(item.isActive);
+      if (statusFilter === "active" && !isActive) return false;
+      if (statusFilter === "inactive" && isActive) return false;
 
       if (!q) return true;
 
-      const providersList = normalizeList(service.providerIds);
-      const locationsList = normalizeList(service.locations);
-
+      const coordsText = formatCoordinates(item.coordinates).toLowerCase();
       return (
-        service.name?.toLowerCase().includes(q) ||
-        service.description?.toLowerCase().includes(q) ||
-        providersList.join(", ").toLowerCase().includes(q) ||
-        locationsList.join(", ").toLowerCase().includes(q)
+        item.name?.toLowerCase().includes(q) ||
+        item.district?.toLowerCase().includes(q) ||
+        item.state?.toLowerCase().includes(q) ||
+        item.country?.toLowerCase().includes(q) ||
+        coordsText.includes(q)
       );
     });
   }, [rows, searchQuery, statusFilter]);
 
-  const totalCount = filteredServices.length;
+  const totalCount = filteredLocations.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const safePage = Math.min(page, totalPages);
 
-  const paginatedServices = useMemo(() => {
+  const paginatedLocations = useMemo(() => {
     const start = (safePage - 1) * pageSize;
-    return filteredServices.slice(start, start + pageSize);
-  }, [filteredServices, safePage, pageSize]);
+    return filteredLocations.slice(start, start + pageSize);
+  }, [filteredLocations, safePage, pageSize]);
 
   const startIndex = totalCount === 0 ? 0 : (safePage - 1) * pageSize + 1;
   const endIndex = Math.min(safePage * pageSize, totalCount);
 
-  // Delete handler via parent callback or local state fallback
-  const handleDeleteClick = async () => {};
+  // Delete handler with parent callback or local state fallback
+  const handleDeleteClick = async () => {
+    if (true) {
+    //   await onDeleteLocation(location);
+    //   return;
+    }
+    // setRows((prev) => prev.filter((item) => item._id !== location._id));
+  };
 
   return (
     <div className="min-h-screen bg-slate-50/70 px-6 py-6 text-slate-900">
@@ -110,17 +105,17 @@ export default function ServicesListPage() {
               Manage your directory records with local demo data.
             </p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-              Services
+              Locations
             </h1>
           </div>
 
           <button
             type="button"
-            onClick={() => {navigate('/admin/services/new')}}
+            onClick={() => {}}
             className="inline-flex items-center gap-2 rounded-xl bg-[#0b3b36] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#092f2b] active:scale-[0.99]"
           >
             <Plus className="h-4 w-4" />
-            <span>Add service</span>
+            <span>Add location</span>
           </button>
         </div>
 
@@ -134,8 +129,8 @@ export default function ServicesListPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search services..."
-                aria-label="Search services"
+                placeholder="Search locations..."
+                aria-label="Search locations"
                 className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-300 focus:outline-none"
               />
             </div>
@@ -152,15 +147,16 @@ export default function ServicesListPage() {
             </select>
           </div>
 
-          {/* Services Table */}
+          {/* Locations Table */}
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-100 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                  <th className="py-3 pr-4">Service</th>
-                  <th className="px-4 py-3">Description</th>
-                  <th className="px-4 py-3">Providers</th>
-                  <th className="px-4 py-3">Locations</th>
+                  <th className="py-3 pr-4">Location</th>
+                  <th className="px-4 py-3">District</th>
+                  <th className="px-4 py-3">State</th>
+                  <th className="px-4 py-3">Country</th>
+                  <th className="px-4 py-3">Coordinates</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Created</th>
                   <th className="py-3 pl-4 text-right">Actions</th>
@@ -168,39 +164,37 @@ export default function ServicesListPage() {
               </thead>
 
               <tbody className="divide-y divide-slate-100 text-sm">
-                {paginatedServices.length === 0 ? (
+                {paginatedLocations.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={8}
                       className="py-10 text-center text-sm text-slate-500"
                     >
-                      No matching services found.
+                      No matching locations found.
                     </td>
                   </tr>
                 ) : (
-                  paginatedServices.map((service) => {
-                    const active = Boolean(service.isActive);
-                    const providersText =
-                      normalizeList(service.providerIds).join(", ") || "—";
-                    const locationsText =
-                      normalizeList(service.locations).join(", ") || "—";
-
+                  paginatedLocations.map((location) => {
+                    const active = Boolean(location.isActive);
                     return (
                       <tr
-                        key={service._id || service.name}
+                        key={location._id || location.name}
                         className="transition hover:bg-slate-50/80"
                       >
                         <td className="py-4 pr-4 font-bold text-slate-900">
-                          {service.name}
+                          {location.name}
                         </td>
                         <td className="px-4 py-4 text-slate-600">
-                          {service.description || "—"}
+                          {location.district}
                         </td>
                         <td className="px-4 py-4 text-slate-600">
-                          {providersText}
+                          {location.state || "Kerala"}
                         </td>
                         <td className="px-4 py-4 text-slate-600">
-                          {locationsText}
+                          {location.country || "India"}
+                        </td>
+                        <td className="px-4 py-4 text-slate-600 tabular-nums">
+                          {formatCoordinates(location.coordinates)}
                         </td>
                         <td className="px-4 py-4">
                           <span
@@ -214,15 +208,15 @@ export default function ServicesListPage() {
                           </span>
                         </td>
                         <td className="px-4 py-4 text-slate-600 tabular-nums">
-                          {formatDate(service.createdAt)}
+                          {formatDate(location.createdAt)}
                         </td>
                         <td className="py-4 pl-4 text-right">
                           <div className="inline-flex items-center justify-end gap-3 text-slate-500">
                             <button
                               type="button"
                               onClick={() => {}}
-                              title="Edit service"
-                              aria-label={`Edit ${service.name}`}
+                              title="Edit location"
+                              aria-label={`Edit ${location.name}`}
                               className="transition hover:text-slate-800"
                             >
                               <Pencil className="h-4 w-4" />
@@ -230,17 +224,17 @@ export default function ServicesListPage() {
                             <button
                               type="button"
                               onClick={() => {}}
-                              title="Delete service"
-                              aria-label={`Delete ${service.name}`}
+                              title="Delete location"
+                              aria-label={`Delete ${location.name}`}
                               className="transition hover:text-slate-800"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
                             <button
                               type="button"
-                              onClick={() => {}}
-                              title="View service"
-                              aria-label={`View ${service.name}`}
+                              onClick={() =>{}}
+                              title="View location"
+                              aria-label={`View ${location.name}`}
                               className="transition hover:text-slate-800"
                             >
                               <Eye className="h-4 w-4" />
@@ -292,27 +286,29 @@ export default function ServicesListPage() {
 }
 
 /**
- * Normalize strings, string arrays, or populated objects ({ name } / { title })
- * into a clean array of strings.
+ * Format GeoJSON coordinates [lng, lat] or "lat, lng" string as "lat, lng".
  */
-function normalizeList(value: any) {
-  if (!value) return [];
-  const arr = Array.isArray(value) ? value : [value];
-  return arr
-    .map((item) => {
-      if (typeof item === "string") return item.trim();
-      if (item && typeof item === "object") {
-        return (item.name || item.title || "").trim();
-      }
-      return "";
-    })
-    .filter(Boolean);
+function formatCoordinates(coordinates) {
+  if (!coordinates) return "—";
+  if (typeof coordinates === "string") return coordinates;
+
+  const pair = Array.isArray(coordinates)
+    ? coordinates
+    : coordinates.coordinates;
+
+  if (!Array.isArray(pair) || pair.length < 2) return "—";
+
+  const [lng, lat] = pair;
+  if (typeof lng !== "number" || typeof lat !== "number") return "—";
+
+  // Display as "latitude, longitude" to match 9.5916, 76.5222 in the table
+  return `${lat}, ${lng}`;
 }
 
 /**
  * Format ISO or YYYY-MM-DD date string cleanly.
  */
-function formatDate(dateValue: any) {
+function formatDate(dateValue) {
   if (!dateValue) return "—";
   const str = String(dateValue);
   return str.includes("T") ? str.split("T")[0] : str;

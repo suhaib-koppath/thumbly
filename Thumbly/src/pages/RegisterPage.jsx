@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AuthCard from "../components/AuthCard";
 import GoogleAuthButton from "../components/GoogleAuthButton";
@@ -8,7 +8,7 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   // const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const password = String(data.get("password"));
@@ -33,16 +33,16 @@ export default function RegisterPage() {
       
       const data = await registerUser({ fullName, email, password});
       console.log(data);
-      const message = (data  as { message?: string } )?.message || "" 
+      const message = data?.message || "" 
       toast.success(message);
       navigate(`/verify-otp?email=${encodeURIComponent(email)}&purpose=register`);
-    } catch (err: unknown) {
+    } catch (err) {
       const apiMessage =
-        (err as { response?: { data?: { message?: string } } })?.response?.data
+        err?.response?.data
           ?.message ||
         (err instanceof Error ? err.message : "Registration failed.");
       // setError(apiMessage);
-      console.log((err as { response?: { data?:{} } })?.response?.data);
+      console.log(err?.response?.data);
       
       toast.error(apiMessage)
     } finally {

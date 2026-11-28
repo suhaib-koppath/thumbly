@@ -1,9 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useState} from 'react'
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 export default function ContactPage() {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event) {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
