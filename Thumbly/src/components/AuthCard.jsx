@@ -1,13 +1,6 @@
-import type { ReactNode } from "react";
+// import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-type Props = {
-  title: string;
-  description: string;
-  children: ReactNode;
-  footerText: string;
-  footerLink: string;
-  footerLabel: string;
-};
+
 export default function AuthCard({
   title,
   description,
@@ -15,7 +8,7 @@ export default function AuthCard({
   footerText,
   footerLink,
   footerLabel,
-}: Props) {
+}) {
   return (
     <main className="h-screen sm:block flex flex-col justify-center items-center bg-background px-5 py-12 sm:py-2">
       <section className=" mx-auto max-w-md rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-9">

@@ -2,28 +2,20 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useAdminData } from "./AdminDataProvider";
-import type {
-  AdminEntity,
-  AdminLocation,
-  AdminProvider,
-  AdminRecord,
-  AdminService,
-  AdminUser,
-} from "../data/adminData";
 
-const titles: Record<AdminEntity, string> = {
+const titles= {
   services: "Services",
   users: "Users",
   "service-providers": "Service Providers",
   locations: "Locations",
 };
 function cells(
-  entity: AdminEntity,
-  record: AdminRecord,
-  data: ReturnType<typeof useAdminData>["data"],
+  entity,
+  record,
+  data
 ) {
   if (entity === "services") {
-    const item = record as AdminService;
+    const item = record ;
     return [
       item.title,
       item.description,
@@ -42,11 +34,11 @@ function cells(
     ];
   }
   if (entity === "users") {
-    const item = record as AdminUser;
+    const item = record ;
     return [item.name, item.email, item.phone, item.status, item.createdAt];
   }
   if (entity === "service-providers") {
-    const item = record as AdminProvider;
+    const item = record ;
     const user = data.users.find((candidate) => candidate.id === item.userId);
     return [
       item.name || user?.name || "Provider",
@@ -64,7 +56,7 @@ function cells(
       item.createdAt,
     ];
   }
-  const item = record as AdminLocation;
+  const item = record ;
   return [
     item.name,
     item.district || "—",
@@ -75,7 +67,7 @@ function cells(
     item.createdAt,
   ];
 }
-function headings(entity: AdminEntity) {
+function headings(entity) {
   if (entity === "services")
     return [
       "Service",
@@ -99,7 +91,7 @@ function headings(entity: AdminEntity) {
     "Created",
   ];
 }
-export default function AdminRecordsPage({ entity }: { entity: AdminEntity }) {
+export default function AdminRecordsPage({ entity }) {
   const { data, remove } = useAdminData();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -108,20 +100,20 @@ export default function AdminRecordsPage({ entity }: { entity: AdminEntity }) {
   const [locationFilter, setLocationFilter] = useState("All locations");
   const [page, setPage] = useState(1);
   const pageSize = 6;
-  const allRecords = data[entity] as AdminRecord[];
+  const allRecords = data[entity]
   const filtered = useMemo(
     () =>
       allRecords.filter((record) => {
         const text = cells(entity, record, data).join(" ").toLowerCase();
-        const recordStatus = String((record as { status: string }).status);
+        const recordStatus = String(record.status);
         const serviceMatches =
           entity !== "service-providers" ||
           serviceFilter === "All services" ||
-          (record as AdminProvider).serviceIds.includes(serviceFilter);
+          record.serviceIds.includes(serviceFilter);
         const locationMatches =
           entity !== "service-providers" ||
           locationFilter === "All locations" ||
-          (record as AdminProvider).locationIds.includes(locationFilter);
+          record.locationIds.includes(locationFilter);
         return (
           text.includes(query.toLowerCase()) &&
           (status === "All status" || recordStatus === status) &&
@@ -137,14 +129,14 @@ export default function AdminRecordsPage({ entity }: { entity: AdminEntity }) {
     Math.min(page, pages) * pageSize,
   );
   const base = `/admin/${entity}`;
-  function deleteRecord(record: AdminRecord) {
+  function deleteRecord(record) {
     const label =
       entity === "services"
-        ? (record as AdminService).title
+        ? record.title
         : entity === "users"
-          ? (record as AdminUser).name
+          ? record.name
           : entity === "locations"
-            ? (record as AdminLocation).name
+            ? record .name
             : cells(entity, record, data)[0];
     if (window.confirm(`Delete “${label}”? This demo action cannot be undone.`))
       remove(entity, record.id);

@@ -1,13 +1,8 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-import { clearDemoUser, readDemoUser, saveDemoUser, validateDemoLogin, type DemoUser } from '../data/demoAuth'
+import { createContext, useContext, useMemo, useState} from 'react'
+import { clearDemoUser, readDemoUser, saveDemoUser, validateDemoLogin } from '../data/demoAuth'
 
-type AuthContextValue = {
-  user: DemoUser | null
-  login: (email: string, password: string) => boolean
-  logout: () => void
-}
 
-const DemoAuthContext = createContext<AuthContextValue | null>(null)
+const DemoAuthContext = createContext(null)
 
 export function useDemoAuth() {
   const context = useContext(DemoAuthContext)
@@ -15,9 +10,9 @@ export function useDemoAuth() {
   return context
 }
 
-export default function DemoAuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<DemoUser | null>(() => readDemoUser())
-  const value = useMemo<AuthContextValue>(() => ({
+export default function DemoAuthProvider({ children }) {
+  const [user, setUser] = useState(() => readDemoUser())
+  const value = useMemo(() => ({
     user,
     login: (email, password) => {
       const authenticatedUser = validateDemoLogin(email, password)

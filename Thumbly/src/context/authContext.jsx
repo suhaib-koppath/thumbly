@@ -5,32 +5,19 @@ import {
   useEffect,
   useMemo,
   useState,
-  type Dispatch,
-  type ReactNode,
-  type SetStateAction,
 } from "react";
-import { getUserProfile, type AuthUser } from "../features/auth/authApis";
+import { getUserProfile } from "../features/auth/authApis";
 
-export interface AuthContextValue {
-  user: AuthUser | null;
-  setUser: Dispatch<SetStateAction<AuthUser | null>>;
-  signOutUser: () => void;
-  userloading: boolean;
-}
 
-interface AuthProviderProps {
-  children: ReactNode;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
+const AuthContext = createContext(null);
 
 /**
  * Authentication context provider that restores the logged-in user
  * from localStorage token on initial load and exposes auth state/actions.
  */
-export function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [userloading, setuserLoading] = useState<boolean>(true);
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [userloading, setuserLoading] = useState(true);
 
   const fetchUser = useCallback(async () => {
     try {
@@ -122,7 +109,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     localStorage.removeItem("token");
   }, []);
 
-  const value = useMemo<AuthContextValue>(
+  const value = useMemo(
     () => ({
       user,
       setUser,
@@ -138,7 +125,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 /**
  * Hook to access authentication state and helper functions.
  */
-export function useAuth(): AuthContextValue {
+export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
     throw new Error("useAuth must be used within an AuthProvider.");

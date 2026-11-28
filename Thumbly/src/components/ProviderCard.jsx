@@ -1,7 +1,6 @@
 import { Clock3, MapPin, Phone, Star } from "lucide-react";
 import { Link } from "react-router-dom";
-import type { Provider } from "../data/directory";
-export default function ProviderCard({ provider }: { provider: Provider }) {
+export default function ProviderCard({ provider }) {
   return (
     <article className="flex sm:block overflow-hidden rounded-2xl border border-border bg-background transition hover:-translate-y-1 hover:shadow-xl">
       <div className="relative h-full sm:h-52 flex sm:block items-center">

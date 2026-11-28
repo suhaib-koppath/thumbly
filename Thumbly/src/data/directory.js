@@ -1,7 +1,4 @@
-export type Category = { name: string; icon: string; keywords: string[] }
-export type Provider = { id: string; name: string; specialty: string; category: string; location: string; experience: string; image: string; phone: string; tags: string[]; available: boolean; rating: string; reviews: string; description: string }
-export type Service = { slug: string; name: string; category: string; description: string; image: string; keywords: string[] }
-export const categories: Category[] = [
+export const categories = [
   { name: 'Home cleaning', icon: '🧹', keywords: ['cleaning', 'deep clean', 'housekeeping'] }, { name: 'Coconut climbing', icon: '🌴', keywords: ['coconut', 'harvesting', 'tree cleaning'] },
   { name: 'Electricians', icon: '⚡', keywords: ['electrician', 'wiring', 'repair'] }, { name: 'Plumbers', icon: '🔧', keywords: ['plumber', 'pipes', 'water'] },
   { name: 'Farming workers', icon: '🌾', keywords: ['farm', 'field', 'agriculture'] }, { name: 'Grinding / milling', icon: '⚙️', keywords: ['grinding', 'milling', 'flour'] },
@@ -9,14 +6,14 @@ export const categories: Category[] = [
   { name: 'Painting', icon: '🖌️', keywords: ['painter', 'painting', 'walls'] }, { name: 'Welding', icon: '🔥', keywords: ['welder', 'metalwork', 'welding'] }, { name: 'Vehicle repair', icon: '🛵', keywords: ['vehicle', 'bike', 'mechanic'] },
   { name: 'Garden workers', icon: '🌱', keywords: ['garden', 'grass', 'landscaping'] }, { name: 'Other services', icon: '🧰', keywords: ['helper', 'loading', 'delivery'] },
 ]
-export const providers: Provider[] = [
+export const providers = [
   { id: 'abdul-rahman', name: 'Abdul Rahman', specialty: 'Coconut tree climber', category: 'Coconut climbing', location: 'Kottayam, Kerala', experience: '8 years', image: 'https://images.unsplash.com/photo-1605000797499-95a51c5269ae?auto=format&fit=crop&w=800&q=80', phone: '+919876543210', tags: ['Harvesting', 'Tree cleaning'], available: true, rating: '4.9', reviews: '24 reviews', description: 'Careful and experienced climber for coconut harvesting and tree maintenance.' },
   { id: 'anitha-thomas', name: 'Anitha Thomas', specialty: 'Home cleaning specialist', category: 'Home cleaning', location: 'Changanassery, Kerala', experience: '5 years', image: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80', phone: '+919876543211', tags: ['Deep cleaning', 'Housekeeping'], available: true, rating: '4.8', reviews: '18 reviews', description: 'Friendly home cleaning for apartments, houses and move-in days.' },
   { id: 'suresh-kumar', name: 'Suresh Kumar', specialty: 'Electrician & appliance repair', category: 'Electricians', location: 'Kumarakom, Kerala', experience: '11 years', image: 'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=800&q=80', phone: '+919876543212', tags: ['Wiring', 'AC repair'], available: false, rating: '4.7', reviews: '31 reviews', description: 'Residential wiring, appliance repair and quick electrical troubleshooting.' },
   { id: 'rajesh-nair', name: 'Rajesh Nair', specialty: 'Farm and field worker', category: 'Farming workers', location: 'Kottayam, Kerala', experience: '9 years', image: 'https://images.unsplash.com/photo-1595846519845-68e298c2edd8?auto=format&fit=crop&w=800&q=80', phone: '+919876543213', tags: ['Field work', 'Harvesting'], available: true, rating: '4.8', reviews: '12 reviews', description: 'Experienced in seasonal field work, harvesting and farm maintenance.' },
 ]
 export const locations = ['All locations', 'Kottayam', 'Changanassery', 'Kumarakom']
-export const services: Service[] = [
+export const services = [
   { slug: 'home-cleaning', name: 'Home Cleaning', category: 'Home cleaning', description: 'Find reliable help for regular housekeeping, deep cleans and move-in cleaning.', image: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80', keywords: ['deep cleaning', 'housekeeping'] },
   { slug: 'deep-cleaning', name: 'Deep Cleaning', category: 'Home cleaning', description: 'Thorough home cleaning for kitchens, bathrooms and hard-to-reach spaces.', image: 'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&w=900&q=80', keywords: ['home cleaning', 'bathroom'] },
   { slug: 'electrician', name: 'Electricians', category: 'Electricians', description: 'Get help with home wiring, electrical faults, fittings and appliance repairs.', image: 'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=80', keywords: ['wiring', 'repair'] },

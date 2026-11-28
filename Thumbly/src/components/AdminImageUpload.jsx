@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
 import { ImagePlus, Trash2, Upload } from 'lucide-react'
 
-export default function AdminImageUpload({ label, value, onChange }: { label: string; value: string; onChange: (image: string) => void }) {
-  const input = useRef<HTMLInputElement>(null)
+export default function AdminImageUpload({ label, value, onChange }) {
+  const input = useRef(null)
   const [error, setError] = useState('')
-  function choose(file?: File) {
+  function choose(file) {
     setError('')
     if (!file) return
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) { setError('Choose a JPG, PNG, WebP, or GIF image.'); return }

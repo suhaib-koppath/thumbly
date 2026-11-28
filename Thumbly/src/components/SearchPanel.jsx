@@ -1,20 +1,14 @@
 import { MapPin, Search } from "lucide-react";
 import { locations } from "../data/directory";
 import { useEffect, useState } from "react";
-type Props = {
-  query: string;
-  setQuery: (value: string) => void;
-  location: string;
-  setLocation: (value: string) => void;
-  onSearch?: () => void;
-};
+
 export default function SearchPanel({
   query,
   setQuery,
   location,
   setLocation,
   onSearch,
-}: Props) {
+}) {
   const [allLocations, setAllLocations] = useState([]);
   useEffect(() => {}, []);
 

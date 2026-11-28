@@ -9,7 +9,6 @@ import {
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-type Point = { latitude: number; longitude: number };
 const markerIcon = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
   iconRetinaUrl:
@@ -18,14 +17,14 @@ const markerIcon = L.icon({
   iconSize: [25, 41],
   iconAnchor: [12, 41],
 });
-function MapClick({ onSelect }: { onSelect: (point: Point) => void }) {
+function MapClick({ onSelect }) {
   useMapEvents({
     click: (event) =>
       onSelect({ latitude: event.latlng.lat, longitude: event.latlng.lng }),
   });
   return null;
 }
-function Recenter({ point }: { point: Point }) {
+function Recenter({ point }) {
   const map = useMap();
   useEffect(() => {
     map.setView([point.latitude, point.longitude], Math.max(map.getZoom(), 12));
@@ -35,14 +34,11 @@ function Recenter({ point }: { point: Point }) {
 export default function AdminLocationMap({
   value,
   onChange,
-}: {
-  value: Point;
-  onChange: (point: Point) => void;
 }) {
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [message, setMessage] = useState("");
-  async function search(event: React.FormEvent) {
+  async function search(event) {
     event.preventDefault();
     if (!query.trim()) return;
     setSearching(true);
@@ -53,17 +49,14 @@ export default function AdminLocationMap({
         { headers: { Accept: "application/json" } },
       );
       if (!response.ok) throw new Error("Search unavailable");
-      const results = (await response.json()) as Array<{
-        lat: string;
-        lon: string;
-      }>;
+      const results = (await response.json());
       if (!results.length) {
         setMessage("No place found. Try another search.");
         return;
       }
       onChange({
-        latitude: Number(results[0].lat),
-        longitude: Number(results[0].lon),
+        latitude,
+        longitude,
       });
     } catch {
       setMessage(

@@ -1,8 +1,3 @@
-export type DemoUser = {
-  name: string
-  email: string
-  image: string
-}
 
 export const DEMO_CREDENTIALS = {
   email: 'demo@nishin.local',
@@ -11,16 +6,16 @@ export const DEMO_CREDENTIALS = {
 
 const STORAGE_KEY = 'thumbly.demo-user'
 
-export function readDemoUser(): DemoUser | null {
+export function readDemoUser(){
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
-    return saved ? (JSON.parse(saved) as DemoUser) : null
+    return saved ? (JSON.parse(saved)) : null
   } catch {
     return null
   }
 }
 
-export function saveDemoUser(user: DemoUser) {
+export function saveDemoUser(user) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(user))
 }
 
@@ -28,7 +23,7 @@ export function clearDemoUser() {
   localStorage.removeItem(STORAGE_KEY)
 }
 
-export function validateDemoLogin(email: string, password: string): DemoUser | null {
+export function validateDemoLogin(emai, password) {
   if (
     email.trim().toLowerCase() !== DEMO_CREDENTIALS.email ||
     password !== DEMO_CREDENTIALS.password

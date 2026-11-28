@@ -1,17 +1,9 @@
-export type RecordStatus = 'Active' | 'Inactive'
-export type AdminService = { id: string; title: string; description: string; image?: string; locations: string[]; providerIds?: string[]; status: RecordStatus; createdAt: string }
-export type AdminUser = { id: string; name: string; email: string; phone: string; status: RecordStatus; createdAt: string; eligibleServiceIds: string[] }
-export type AdminProvider = { id: string; userId?: string; name?: string; phone?: string; image?: string; serviceIds: string[]; locationIds: string[]; status: RecordStatus; createdAt: string }
-export type AdminLocation = { id: string; name: string; district?: string; state?: string; country?: string; latitude: number | ''; longitude: number | ''; type?: string; parentId?: string; description?: string; status: RecordStatus; createdAt: string }
-export type AdminEntity = 'services' | 'users' | 'service-providers' | 'locations'
-export type AdminRecord = AdminService | AdminUser | AdminProvider | AdminLocation
-export type AdminStore = { services: AdminService[]; users: AdminUser[]; 'service-providers': AdminProvider[]; locations: AdminLocation[] }
 
 export const ADMIN_CREDENTIALS = { email: 'admin@nishin.local', password: 'Admin@1234' }
 export const ADMIN_STORAGE_KEY = 'thumbly.admin-user'
 export const ADMIN_DATA_KEY = 'thumbly.admin-data'
 
-export const initialAdminData: AdminStore = {
+export const initialAdminData = {
   services: [
     { id: 'S101', title: 'Electrical Work', description: 'Home wiring, fittings and electrical repairs.', locations: ['L101', 'L102'], status: 'Active', createdAt: '2026-11-10' },
     { id: 'S102', title: 'Plumbing', description: 'Pipe repairs, taps and household plumbing.', locations: ['L101', 'L103'], status: 'Active', createdAt: '2026-11-12' },
@@ -37,13 +29,13 @@ export const initialAdminData: AdminStore = {
   ],
 }
 
-export function readAdminData(): AdminStore {
+export function readAdminData() {
   try {
     const saved = localStorage.getItem(ADMIN_DATA_KEY)
-    return saved ? { ...initialAdminData, ...(JSON.parse(saved) as Partial<AdminStore>) } : initialAdminData
+    return saved ? { ...initialAdminData } : initialAdminData
   } catch { return initialAdminData }
 }
 
-export function newRecordId(prefix: string) {
+export function newRecordId(prefix) {
   return `${prefix}${Date.now().toString().slice(-6)}`
 }

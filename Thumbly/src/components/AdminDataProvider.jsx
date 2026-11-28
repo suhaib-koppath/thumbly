@@ -4,31 +4,21 @@ import {
   useEffect,
   useMemo,
   useState,
-  type ReactNode,
 } from "react";
 import {
   ADMIN_DATA_KEY,
   initialAdminData,
   newRecordId,
   readAdminData,
-  type AdminEntity,
-  type AdminRecord,
-  type AdminStore,
 } from "../data/adminData";
-type DataContextValue = {
-  data: AdminStore;
-  save: (entity: AdminEntity, record: AdminRecord) => void;
-  remove: (entity: AdminEntity, id: string) => void;
-  reset: () => void;
-};
-const AdminDataContext = createContext<DataContextValue | null>(null);
+const AdminDataContext = createContext(null);
 export function useAdminData() {
   const context = useContext(AdminDataContext);
   if (!context)
     throw new Error("useAdminData must be used inside AdminDataProvider");
   return context;
 }
-export function createAdminId(entity: AdminEntity) {
+export function createAdminId(entity) {
   return newRecordId(
     entity === "services"
       ? "S"
@@ -41,14 +31,12 @@ export function createAdminId(entity: AdminEntity) {
 }
 export default function AdminDataProvider({
   children,
-}: {
-  children: ReactNode;
 }) {
-  const [data, setData] = useState<AdminStore>(() => readAdminData());
+  const [data, setData] = useState(() => readAdminData());
   useEffect(() => {
     localStorage.setItem(ADMIN_DATA_KEY, JSON.stringify(data));
   }, [data]);
-  const value = useMemo<DataContextValue>(
+  const value = useMemo(
     () => ({
       data,
       save: (entity, record) =>
@@ -61,14 +49,14 @@ export default function AdminDataProvider({
                     item.id === record.id ? record : item,
                   )
                 : [record, ...current[entity]],
-            }) as AdminStore,
+            }),
         ),
       remove: (entity, id) =>
         setData((current) => {
           const next = {
             ...current,
             [entity]: current[entity].filter((item) => item.id !== id),
-          } as AdminStore;
+          } ;
           if (entity === "services") {
             next.users = next.users.map((user) => ({
               ...user,
