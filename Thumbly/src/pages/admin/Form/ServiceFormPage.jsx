@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   ArrowLeft,
   Check,
@@ -8,102 +8,81 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import toast from "react-hot-toast";
+import { getAllLocations } from "../../../features/location/location";
+import { useEffect } from "react";
+import {
+  createNewService,
+  getServiceBySlug,
+  updateService,
+} from "../../../features/service/serviceApis";
+import { useNavigate, useParams } from "react-router-dom";
+import imageUrl from "../../../utils/imageUrl";
 
-/**
- * Admin Create Service form page matching /admin/services/create.
- * Supports image upload with preview, searchable multi-select chips for
- * service providers and available locations, and console logging on submit.
- */
 export default function ServiceFormPage() {
-  // Fallback demo providers matching the screenshot
-  const providersList = useMemo(
-    () => [
-      {
-        _id: "p1",
-        name: "Suresh Kumar",
-        phone: "+919876543212",
-        isActive: true,
-      },
-      {
-        _id: "p2",
-        name: "Niyas Basheer",
-        phone: "+919876543215",
-        isActive: true,
-      },
-      {
-        _id: "p3",
-        name: "Abdul Rahman",
-        phone: "+919876543210",
-        isActive: false,
-      },
-    ],
-    []
-  );
-
-  // Fallback demo locations matching the screenshot
-  const locationsList = useMemo(
-    () => [
-      {
-        _id: "l1",
-        name: "Kottayam",
-        district: "Kottayam",
-        state: "Kerala",
-      },
-      {
-        _id: "l2",
-        name: "Changanassery",
-        district: "Kottayam",
-        state: "Kerala",
-      },
-      {
-        _id: "l3",
-        name: "Kumarakom",
-        district: "Kottayam",
-        state: "Kerala",
-      },
-    ]
-  );
-
+  const { slug = null } = useParams();
+  const navigate = useNavigate();
+  const [locations, setLocations] = useState([]);
+  const [searchlocations, setSearchLocations] = useState("");
   // Form state
   const [serviceFormData, setServiceFormData] = useState({
     name: "",
     isActive: true,
     description: "",
     imageFile: null,
-    providerIds: ["p1"],
-    locations: ["l2", "l1"],
+    locations: [],
   });
 
   const [imagePreview, setImagePreview] = useState(null);
-  const [providerSearch, setProviderSearch] = useState("");
+
+  useEffect(() => {
+    fetchlocations();
+  }, []);
+  async function fetchlocations() {
+    try {
+      const data = await getAllLocations();
+      setLocations(data?.data);
+    } catch (error) {
+      console.log(error?.response);
+
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Location fetch failed",
+      );
+    }
+  }
+  useEffect(() => {
+    fetchService();
+  }, [slug]);
+
+  async function fetchService() {
+    try {
+      const data = await getServiceBySlug({ slug });
+      console.log("slug data");
+      console.log(data);
+      const locationData = data?.data?.locations?.map((location) => {
+        return { locationId: location._id, locationPlace: location.place };
+      });
+      setServiceFormData({
+        id: data?.data?._id,
+        name: data?.data?.title,
+        isActive: data?.data?.status == "active" ? true : false,
+        description: data?.data?.description,
+        imageFile: null,
+        locations: locationData,
+      });
+      setImagePreview(imageUrl(data?.data?.imageUrl));
+    } catch (error) {
+      console.log(error?.response?.data);
+    } finally {
+    }
+  }
+
   const [locationSearch, setLocationSearch] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const fileInputRef = useRef(null);
-
-  // Filter providers by name or phone
-  const filteredProviders = useMemo(() => {
-    const q = providerSearch.trim().toLowerCase();
-    if (!q) return providersList;
-    return providersList.filter(
-      (p) =>
-        p.name?.toLowerCase().includes(q) ||
-        p.phone?.toLowerCase().includes(q)
-    );
-  }, [providersList, providerSearch]);
-
-  // Filter locations by name, district, or state
-  const filteredLocations = useMemo(() => {
-    const q = locationSearch.trim().toLowerCase();
-    if (!q) return locationsList;
-    return locationsList.filter(
-      (loc) =>
-        loc.name?.toLowerCase().includes(q) ||
-        loc.district?.toLowerCase().includes(q) ||
-        loc.state?.toLowerCase().includes(q)
-    );
-  }, [locationsList, locationSearch]);
 
   // Trigger hidden file input
   const handleUploadButtonClick = () => {
@@ -117,38 +96,29 @@ export default function ServiceFormPage() {
 
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
     if (!allowedTypes.includes(file.type)) {
-      setErrorMessage("Please upload a JPG, PNG, WebP, or GIF image.");
+      toast.error("Please upload a JPG, PNG, WebP, or GIF image.");
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setErrorMessage("Image size must be 5 MB or less.");
+      toast.error("Image size must be 5 MB or less.");
       return;
     }
 
-    setErrorMessage("");
     setServiceFormData((prev) => ({ ...prev, imageFile: file }));
     setImagePreview(URL.createObjectURL(file));
   };
 
-  // Toggle provider ID immutably inside serviceFormData.providerIds
-  const toggleProvider = (providerId) => {
+  const toggleLocation = (location) => {
     setServiceFormData((prev) => {
-      const exists = prev.providerIds.includes(providerId);
-      const updatedIds = exists
-        ? prev.providerIds.filter((id) => id !== providerId)
-        : [...prev.providerIds, providerId];
-      return { ...prev, providerIds: updatedIds };
-    });
-  };
-
-  // Toggle location ID immutably inside serviceFormData.locations
-  const toggleLocation = (locationId) => {
-    setServiceFormData((prev) => {
-      const exists = prev.locations.includes(locationId);
+      const exists = prev.locations.some(
+        (item) => item.locationId === location.locationId,
+      );
       const updatedLocations = exists
-        ? prev.locations.filter((id) => id !== locationId)
-        : [...prev.locations, locationId];
+        ? prev.locations.filter(
+            (item) => item.locationId !== location.locationId,
+          )
+        : [...prev.locations, location];
       return { ...prev, locations: updatedLocations };
     });
   };
@@ -158,69 +128,61 @@ export default function ServiceFormPage() {
     e.preventDefault();
 
     if (!serviceFormData.name.trim()) {
-      setErrorMessage("Service title is required.");
+      toast.error("Service title is required.");
       return;
     }
 
-    setErrorMessage("");
     setSubmitting(true);
 
     try {
-      const matchedProviders = providersList.filter((p) =>
-        serviceFormData.providerIds.includes(p._id)
+      const formData = new FormData();
+      const locationIds = serviceFormData?.locations?.map(
+        (location) => location.locationId,
       );
-      const matchedLocations = locationsList.filter((l) =>
-        serviceFormData.locations.includes(l._id)
+      // Text / string fields
+
+      formData.append("title", serviceFormData.name);
+      formData.append("description", serviceFormData.description);
+      formData.append("locations", locationIds);
+      formData.append("imageFile", serviceFormData.imageFile);
+      formData.append(
+        "status",
+        serviceFormData.isActive ? "active" : "inactive",
       );
 
-      const payload = {
-        serviceName: serviceFormData.name.trim(),
-        name: serviceFormData.name.trim(),
-        description: serviceFormData.description.trim(),
-        isActive: serviceFormData.isActive,
-        providerIds: serviceFormData.providerIds,
-        providers: matchedProviders.map((p) => ({
-          id: p._id,
-          name: p.name,
-          phone: p.phone,
-          mobileNumber: p.phone,
-        })),
-        phoneNumbers: matchedProviders.map((p) => p.phone),
-        mobileNumbers: matchedProviders.map((p) => p.phone),
-        locationIds: serviceFormData.locations,
-        locations: matchedLocations.map((l) => l.name),
-        imageFile: serviceFormData.imageFile
-          ? {
-              name: serviceFormData.imageFile.name,
-              size: serviceFormData.imageFile.size,
-              type: serviceFormData.imageFile.type,
-            }
-          : null,
-      };
-
-      console.log("Created Service Details:", payload);
+      const service = slug
+        ? await updateService(serviceFormData.id, formData)
+        : await createNewService(formData);
+      toast.success(service?.message);
+      setServiceFormData({
+        name: "",
+        isActive: true,
+        description: "",
+        imageFile: null,
+        locations: [],
+      });
+      setImagePreview(null);
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Service is not create",
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
-  // Resolve selected objects for rendering chips
-  const selectedProviders = serviceFormData.providerIds
-    .map((id) => providersList.find((p) => p._id === id))
-    .filter((item)=> Boolean(item));
-
-  const selectedLocations = serviceFormData.locations
-    .map((id) => locationsList.find((l) => l._id === id))
-    .filter((item)=> Boolean(item));
+  
 
   return (
-    <div className="min-h-screen bg-slate-50/70 px-4 py-6 text-slate-900">
+    <div className="min-h-screen bg-slate-50/70 px-1 sm:px-4 py-6 text-slate-900">
       <div className="mx-auto max-w-2xl">
         {/* Top Back Link & Heading */}
         <div className="mb-5">
           <button
             type="button"
-            onClick={() => {}}
+            onClick={() => navigate("/admin/services")}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-slate-800"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -240,11 +202,11 @@ export default function ServiceFormPage() {
           onSubmit={handleSubmit}
           className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs"
         >
-          {errorMessage && (
+          {/* {errorMessage && (
             <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
               {errorMessage}
             </div>
-          )}
+          )} */}
 
           {/* Row 1: Service title + Status */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -324,8 +286,8 @@ export default function ServiceFormPage() {
             </label>
 
             <div className="rounded-xl border border-slate-200 p-4">
-              <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-slate-400">
+              <div className="sm:flex items-center gap-4">
+                <div className="flex h-40 sm:h-30 min-w-30 w-auto shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-slate-400">
                   {imagePreview ? (
                     <img
                       src={imagePreview}
@@ -337,7 +299,7 @@ export default function ServiceFormPage() {
                   )}
                 </div>
 
-                <div>
+                <div className="mt-2 sm:mt-0">
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -369,8 +331,8 @@ export default function ServiceFormPage() {
               Service providers
             </label>
 
-            <div className="overflow-hidden rounded-xl border border-slate-200">
-              {/* Search bar */}
+            {/* <div className="overflow-hidden rounded-xl border border-slate-200">
+              // Search bar 
               <div className="relative border-b border-slate-100">
                 <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
@@ -382,7 +344,7 @@ export default function ServiceFormPage() {
                 />
               </div>
 
-              {/* Selected chips */}
+              // Selected chips 
               {selectedProviders.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 border-b border-slate-100 bg-slate-50/40 px-3 py-2">
                   {selectedProviders.map((provider) => (
@@ -404,7 +366,7 @@ export default function ServiceFormPage() {
                 </div>
               )}
 
-              {/* Scrollable options list */}
+              // Scrollable options list 
               <div className="max-h-36 divide-y divide-slate-100 overflow-y-auto">
                 {filteredProviders.length === 0 ? (
                   <p className="px-3.5 py-3 text-xs text-slate-400">
@@ -440,7 +402,7 @@ export default function ServiceFormPage() {
                   })
                 )}
               </div>
-            </div>
+            </div> */}
           </div>
 
           {/* Row 5: Available locations multi-select */}
@@ -463,18 +425,23 @@ export default function ServiceFormPage() {
               </div>
 
               {/* Selected chips */}
-              {selectedLocations.length > 0 && (
+              {serviceFormData?.locations?.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 border-b border-slate-100 bg-slate-50/40 px-3 py-2">
-                  {selectedLocations.map((location) => (
+                  {serviceFormData?.locations?.map((location) => (
                     <span
-                      key={location._id}
+                      key={location?.locationId}
                       className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800"
                     >
-                      <span>{location.name}</span>
+                      <span>{location?.locationPlace}</span>
                       <button
                         type="button"
-                        onClick={() => toggleLocation(location._id)}
-                        aria-label={`Remove ${location.name}`}
+                        onClick={() =>
+                          toggleLocation({
+                            locationId: location?.locationId,
+                            locationPlace: location?.locationPlace,
+                          })
+                        }
+                        aria-label={`Remove ${location?.place}`}
                         className="text-teal-600 hover:text-teal-900"
                       >
                         <X className="h-3 w-3" />
@@ -486,29 +453,34 @@ export default function ServiceFormPage() {
 
               {/* Scrollable options list */}
               <div className="max-h-36 divide-y divide-slate-100 overflow-y-auto">
-                {filteredLocations.length === 0 ? (
+                {locations?.length === 0 ? (
                   <p className="px-3.5 py-3 text-xs text-slate-400">
                     No matching locations found.
                   </p>
                 ) : (
-                  filteredLocations.map((location) => {
+                  locations?.map((location) => {
                     const selected = serviceFormData.locations.includes(
-                      location._id
+                      location?._id,
                     );
                     return (
                       <button
-                        key={location._id}
+                        key={location?._id}
                         type="button"
-                        onClick={() => toggleLocation(location._id)}
+                        onClick={() =>
+                          toggleLocation({
+                            locationId: location?._id,
+                            locationPlace: location?.place,
+                          })
+                        }
                         className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition hover:bg-slate-50"
                       >
                         <div>
                           <p className="text-xs font-semibold text-slate-800">
-                            {location.name}
+                            {location?.place}
                           </p>
                           <p className="text-[11px] text-slate-400">
-                            {location.district}
-                            {location.state ? `, ${location.state}` : ""}
+                            {location?.district}
+                            {location.state ? `, ${location?.state}` : ""}
                           </p>
                         </div>
 
@@ -527,7 +499,7 @@ export default function ServiceFormPage() {
           <div className="mt-6 flex items-center justify-end gap-3">
             <button
               type="button"
-              onClick={() => {}}
+              onClick={() => navigate("/admin/services")}
               className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               Cancel
@@ -538,8 +510,14 @@ export default function ServiceFormPage() {
               disabled={submitting}
               className="inline-flex items-center gap-2 rounded-xl bg-[#0b3b36] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#092f2b] disabled:opacity-50"
             >
-              <Save className="h-3.5 w-3.5" />
-              <span>{submitting ? "Creating..." : "Create service"}</span>
+              <Save className="h-4.5 w-3.5" />
+              <span>
+                {submitting
+                  ? "Creating..."
+                  : slug
+                    ? "Update Service"
+                    : "Create service"}
+              </span>
             </button>
           </div>
         </form>

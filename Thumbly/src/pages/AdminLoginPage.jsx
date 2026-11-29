@@ -3,22 +3,40 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { LockKeyhole } from "lucide-react";
 import { ADMIN_CREDENTIALS } from "../data/adminData";
 import { useAdminAuth } from "../components/AdminAuthProvider";
+import toast from "react-hot-toast";
+import { adminLogin } from "../features/auth/authApis";
+import { useAuth } from "../context/authContext";
+
+const ADMIN_ROLES = ["Admin", "Super Admin"];
+
+ const isAdminOrSuperAdmin = (admin) => {
+  if (!admin?.role) return false;
+  return ADMIN_ROLES.includes(admin.role);
+};
+
 export default function AdminLoginPage() {
-  const { admin, login } = useAdminAuth();
+  const { setUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [error, setError] = useState("");
-  if (admin) return <Navigate to="/admin/dashboard" replace />;
-  function submit(event) {
+
+  async function submit(event) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
-    if (!login(String(values.get("email")), String(values.get("password")))) {
-      setError(
-        "Email or password is incorrect. Use the demo admin credentials shown below.",
+    const email = values.get("email");
+    const password = values.get("password");
+    try {
+      const admin = await adminLogin({ email, password });
+      console.log(admin);
+      
+      setUser(admin.user);
+      localStorage.setItem("token", admin.token);
+      toast.success(admin?.message)
+      navigate("/admin")
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message || error.message || "admin login failed",
       );
-      return;
     }
-    setError("");
     navigate(location.state?.from || "/admin/dashboard", { replace: true });
   }
   return (
@@ -69,23 +87,23 @@ export default function AdminLoginPage() {
             <input type="checkbox" className="accent-primary" />
             Remember me on this device
           </label>
-          {error && (
+          {/* {error && (
             <p
               role="alert"
               className="rounded-xl bg-red-50 p-3 text-sm text-red-700"
             >
               {error}
             </p>
-          )}
+          )} */}
           <button className="w-full rounded-xl bg-primary px-5 py-3.5 text-sm font-extrabold text-white hover:bg-primary-hover">
             Sign in to admin
           </button>
         </form>
-        <div className="mt-5 rounded-xl bg-primary-light p-4 text-xs leading-5 text-primary">
+        {/* <div className="mt-5 rounded-xl bg-primary-light p-4 text-xs leading-5 text-primary">
           <p className="font-extrabold">Demo credentials</p>
           <p>Email: {ADMIN_CREDENTIALS.email}</p>
           <p>Password: {ADMIN_CREDENTIALS.password}</p>
-        </div>
+        </div> */}
       </section>
     </main>
   );

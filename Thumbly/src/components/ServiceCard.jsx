@@ -18,7 +18,7 @@ export default function ServiceCard({
             {service.name}
           </h2>
         </div>
-        <div className="p-5">
+        <div className="h-full p-5 flex flex-col  justify-between">
           <p className="min-h-12 text-sm leading-6 text-body">
             {service.description}
           </p>
@@ -27,7 +27,7 @@ export default function ServiceCard({
               <Users size={15} />
               {workerCount} sample {workerCount === 1 ? "worker" : "workers"}
             </span>
-            <span className="inline-flex items-center gap-1 text-sm font-extrabold text-primary">
+            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-primary">
               View details
               <ArrowRight size={15} />
             </span>

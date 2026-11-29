@@ -1,11 +1,19 @@
 const { removeUploadedFile } = require("../middleware/uploadMiddleware");
 
-const { createNewService, getServiceById, updateServiceById, deleteServiceById, getServiceBySlug, getAllServices } = require("../repositories/serviceRepository");
-
+const {
+  createNewService,
+  getServiceById,
+  updateServiceById,
+  deleteServiceById,
+  getServiceBySlug,
+  getAllServices,
+} = require("../repositories/serviceRepository");
 
 // Create Service
 const createService = async (req, res) => {
   try {
+    console.log(req.body);
+
     const service = await createNewService(req.body);
     return res.status(201).json({
       success: true,
@@ -13,11 +21,12 @@ const createService = async (req, res) => {
       data: service,
     });
   } catch (error) {
-    removeUploadedFile(req.body.imageUrl)
+    removeUploadedFile(req.body.imageUrl);
+    console.error(error.message);
     return res.status(500).json({
       success: false,
       message: "Server Error",
-      error:error.message
+      error: error.message,
     });
   }
 };
@@ -25,7 +34,22 @@ const createService = async (req, res) => {
 // Get All Services
 const getServices = async (req, res) => {
   try {
-    const services = await getAllServices({location:true})
+    const {
+      page = 1,
+      limit = 1,
+      search = "",
+      providers = false,
+      locations = true,
+      status = "",
+    } = req.query;
+    const services = await getAllServices({
+      locations,
+      providers,
+      search,
+      page,
+      status,
+      limit,
+    });
 
     return res.status(200).json({
       success: true,
@@ -42,8 +66,8 @@ const getServices = async (req, res) => {
 // Get Single Service
 const getSingleServiceById = async (req, res) => {
   try {
-    const {id} = req.params
-    const service = await getServiceById(id)
+    const { id } = req.params;
+    const service = await getServiceById(id);
 
     if (!service) {
       return res.status(404).json({
@@ -66,8 +90,8 @@ const getSingleServiceById = async (req, res) => {
 // Get Single Service slug
 const getSingleServiceBySlug = async (req, res) => {
   try {
-    const {slug} = req.params
-    const service = await getServiceBySlug(slug)
+    const { slug } = req.params;
+    const service = await getServiceBySlug(slug);
 
     if (!service) {
       return res.status(404).json({
@@ -91,10 +115,14 @@ const getSingleServiceBySlug = async (req, res) => {
 // Update Service
 const updateService = async (req, res) => {
   try {
-    const {id} = req.params
-    const service = await updateServiceById(id,req.body)
+    const { id } = req.params;
+    const prevService = await getServiceById(id);
+    if (req.body.imageUrl) {
+      removeUploadedFile(prevService.imageUrl);
+    }
+    const updatedservice = await updateServiceById(id, req.body);
 
-    if (!service) {
+    if (!updatedservice) {
       return res.status(404).json({
         success: false,
         message: "Service not found",
@@ -104,7 +132,7 @@ const updateService = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Service updated successfully",
-      data: service,
+      data: updatedservice,
     });
   } catch (error) {
     return res.status(500).json({
@@ -116,16 +144,20 @@ const updateService = async (req, res) => {
 
 // Delete Service
 const deleteService = async (req, res) => {
-  try { 
-    const {id} = req.params
-    const service = await deleteServiceById(id);
-
-    if (!service) {
+  try {
+    const { id } = req.params;
+    const prevService = await getServiceById(id);
+     if (!prevService) {
       return res.status(404).json({
         success: false,
         message: "Service not found",
       });
     }
+    let imageRef = prevService.imageUrl
+  
+    await deleteServiceById(id);
+
+    removeUploadedFile(imageRef);
 
     return res.status(200).json({
       success: true,
@@ -139,7 +171,11 @@ const deleteService = async (req, res) => {
   }
 };
 
-module.exports ={
-    createService,getServices,getSingleServiceBySlug
-    ,updateService,deleteService,getSingleServiceById
-}
+module.exports = {
+  createService,
+  getServices,
+  getSingleServiceBySlug,
+  updateService,
+  deleteService,
+  getSingleServiceById,
+};

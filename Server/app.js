@@ -8,7 +8,12 @@ const apiRoutes = require('./src/routes')
 
 const app = express()
 const origins = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',').map((origin) => origin.trim())
-app.use(helmet())
+
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  })
+);
 app.use(cors({ origin: origins }))
 app.use(express.json({ limit: '1mb' }))
 // Uploaded images are served from /uploads/<filename>.

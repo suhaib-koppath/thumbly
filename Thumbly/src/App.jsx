@@ -28,12 +28,14 @@ import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import AdminAuthProvider from "./components/AdminAuthProvider";
 import LocationFormPage from "./pages/admin/Form/LocationFormPage"
+import { StateProvider } from "./context/stateContext";
 export default function App() {
   return (
     <DemoAuthProvider>
       <AdminAuthProvider>
         <AdminDataProvider>
           <AuthProvider>
+            <StateProvider>
             <BrowserRouter>
               <Routes>
                 <Route path="/admin/login" element={<AdminLoginPage />} />
@@ -70,6 +72,11 @@ export default function App() {
                     />
                     <Route
                       path="/admin/services/new"
+                      element={<ServiceFormPage />}
+                    />
+                    
+                    <Route
+                      path="/admin/services/edit/:slug"
                       element={<ServiceFormPage />}
                     />
                     <Route
@@ -132,6 +139,7 @@ export default function App() {
                 }}
               />
             </BrowserRouter>
+            </StateProvider>
           </AuthProvider>
         </AdminDataProvider>
       </AdminAuthProvider>

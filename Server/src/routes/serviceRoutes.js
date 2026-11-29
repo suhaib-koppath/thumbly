@@ -9,14 +9,15 @@ const {
   getSingleServiceBySlug,
 } = require("../controllers/serviceController");
 const { attachImageUrl } = require("../middleware/uploadMiddleware");
+const { requireAuth, requireAdmin } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
-router.post("/", attachImageUrl, createService);
+router.post("/", requireAuth,requireAdmin,attachImageUrl, createService);
 router.get("/", getServices);
 router.get("/:id", getSingleServiceById);
 router.get("/slug/:slug", getSingleServiceBySlug);
-router.put("/:id", updateService);
-router.delete("/:id", deleteService);
+router.put("/:id",requireAuth,requireAdmin,attachImageUrl,updateService);
+router.delete("/:id",requireAuth,requireAdmin,deleteService);
 
 module.exports = router;

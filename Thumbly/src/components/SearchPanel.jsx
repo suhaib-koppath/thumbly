@@ -3,33 +3,15 @@ import { locations } from "../data/directory";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { getAllLocations } from "../features/location/location";
+import useGetAllLocation from "../utils/getAllLocation";
+import { useStateContext } from "../context/stateContext";
 
 export default function SearchPanel({
-  query,
-  setQuery,
-  location,
-  setLocation,
   onSearch,
 }) {
-  const [allLocations, setAllLocations] = useState([]);
-  useEffect(() => {
-    fetchLocations();
-  }, []);
-  const fetchLocations = async () => {
-    try {
-      const locations = await getAllLocations()
-      console.log(locations?.data);
-      setAllLocations(locations?.data)
-      
-    } catch (error) {
-      toast.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "location fetch failed",
-      );
-    }
-  };
+  const locations = useGetAllLocation();
 
+    const { setCurrentLocation,currentLocation,searchQuery,setSearchQuery } = useStateContext();
   return (
     <form
       onSubmit={(e) => {
@@ -42,8 +24,8 @@ export default function SearchPanel({
         <Search size={20} className="text-muted" />
         <input
           aria-label="Search services or workers"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full bg-transparent text-sm text-heading outline-none placeholder:text-muted"
           placeholder="Search cleaning, electricians, coconut climbers..."
         />
@@ -52,11 +34,11 @@ export default function SearchPanel({
         <MapPin size={20} className="text-muted" />
         <select
           aria-label="Select location"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
+          value={currentLocation}
+          onChange={(e) => setCurrentLocation(e.target.value)}
           className="w-full bg-transparent text-sm text-heading outline-none"
         >
-          {allLocations.map((location) => (
+          {locations.map((location) => (
             <option key={location._id}>{location?.place}</option>
           ))}
         </select>

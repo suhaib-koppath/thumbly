@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { getUserProfile } from "../features/auth/authApis";
-
+import { useNavigate } from "react-router-dom";
 
 const AuthContext = createContext(null);
 
@@ -18,19 +18,12 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [userloading, setuserLoading] = useState(true);
-
   const fetchUser = useCallback(async () => {
+    setuserLoading(true);
     try {
-      if (localStorage.getItem("token")) {
-        try {
-          const userData = await getUserProfile();
-          console.log(userData);
-          setUser(userData.user ?? null);
-        } catch {
-          localStorage.removeItem("token");
-          setUser(null);
-        }
-      }
+      const userData = await getUserProfile();
+      setUser(userData.user ?? null);
+    } catch (error) {
     } finally {
       setuserLoading(false);
     }
@@ -116,7 +109,7 @@ export function AuthProvider({ children }) {
       signOutUser,
       userloading,
     }),
-    [signOutUser, user, userloading]
+    [signOutUser, user, userloading],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -16,7 +16,11 @@ const serviceSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
-
+    status:{
+      type:String,
+      enum:["active","inactive"],
+      default:"active"
+    },
     description: {
       type: String,
       required: true,
@@ -30,12 +34,12 @@ const serviceSchema = new mongoose.Schema(
       },
     ],
 
-    // providerIds: [
-    //   {
-    //     type: mongoose.Schema.Types.ObjectId,
-    //     ref: "Provider",
-    //   },
-    // ],
+    providers: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Provider",
+      },
+    ],
 
     imageUrl: {
       type: String,

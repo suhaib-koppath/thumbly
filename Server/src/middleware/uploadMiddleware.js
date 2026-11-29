@@ -43,8 +43,8 @@ function attachUploadedImage(fieldName) {
 }
 
 // Backwards-compatible middleware used by provider applications.
-function attachImageUrl(request, response, next) {
-  return attachUploadedImage('imageUrl')(request, response, next)
+async function attachImageUrl(request, response, next) {
+  return  attachUploadedImage('imageUrl')(request, response, next)
 }
 
 module.exports.attachUploadedImage = attachUploadedImage

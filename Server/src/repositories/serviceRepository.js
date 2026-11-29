@@ -5,27 +5,84 @@ const { validateObjectId } = require("../utils/ValidateMongoId");
 async function createNewService(payload) {
   return await Service.create({
     slug: slugify(payload.title),
-    imageUrl:payload.imageUrl,
+    imageUrl: payload.imageUrl,
     ...payload,
   });
 }
 
-async function getAllServices({ locations = false, providerIds = false } = {}) {
-  // Build base Mongoose query
-  const query =  Service.find();
-  // Conditionally populate location references when requested
+function escapeRegex(value = "") {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+async function getAllServices({
+  locations = false,
+  providers = false,
+  search = "",
+  page = 1,
+  status = "",
+  limit = 10,
+} = {}) {
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 10));
+  const skip = (pageNum - 1) * limitNum;
+
+  // Build search filter if a search query is provided
+  const filter = {};
+  const trimmedSearch = typeof search === "string" ? search.trim() : "";
+  // Filter by status (active / inactive) if provided
+  const normalizedStatus =
+    typeof status === "string" ? status.trim().toLowerCase() : "";
+
+  if (normalizedStatus === "active" || normalizedStatus === "inactive") {
+    filter.status = normalizedStatus;
+  }
+
+  if (trimmedSearch) {
+    const regex = new RegExp(escapeRegex(trimmedSearch), "i");
+    filter.$or = [
+      { title: regex },
+      { description: regex },
+      // Add additional searchable fields here if needed, e.g.:
+      // { category: regex },
+    ];
+  }
+
+  // Build Mongoose query with filter, sort, skip, and limit
+  const query = Service.find(filter)
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limitNum);
+
   if (locations) {
     query.populate("locations");
   }
-  // Conditionally populate provider references when requested
-  if (providerIds) {
-    query.populate("providerIds");
+
+  if (providers) {
+    query.populate("providers");
   }
-  // Execute and return query results
-  return await query;
+
+  // Execute the services query and total matching count in parallel
+  const [services, totalCount] = await Promise.all([
+    query.exec(),
+    Service.countDocuments(filter),
+  ]);
+
+  const totalPages = Math.ceil(totalCount / limitNum) || 0;
+
+  return {
+    services,
+    pagination: {
+      totalCount,
+      totalPages,
+      currentPage: pageNum,
+      limit: limitNum,
+      hasNextPage: pageNum < totalPages,
+      hasPrevPage: pageNum > 1,
+    },
+  };
 }
 
-async function getServiceById(id,locations = true, providerIds = false) {
+async function getServiceById(id, locations = true, providerIds = false) {
   // Validate MongoDB ObjectId before querying the database
   validateObjectId(id, "Service ID");
   // Build base query by ID
@@ -40,9 +97,9 @@ async function getServiceById(id,locations = true, providerIds = false) {
   // Execute and return the service document (or null if not found)
   return await query;
 }
-async function getServiceBySlug(slug,locations = true, providerIds = false) {
+async function getServiceBySlug(slug, locations = true, providerIds = false) {
   // Build base query by ID
-  const query = Service.findOne({slug});
+  const query = Service.findOne({ slug });
   // Conditionally populate referenced fields
   if (locations) {
     query.populate("locations");
@@ -53,23 +110,33 @@ async function getServiceBySlug(slug,locations = true, providerIds = false) {
   // Execute and return the service document (or null if not found)
   return await query;
 }
-async function updateServiceById(id, payload = {}, { populateRelations = true } = {}) {
+async function updateServiceById(
+  id,
+  payload = {},
+  { populateRelations = true } = {},
+) {
   // Validate MongoDB ObjectId before executing the update query
   validateObjectId(id, "Service ID");
 
   // Build update query with schema validation and return the updated document
   const query = Service.findByIdAndUpdate(
     id,
-    { $set: payload },
+    {
+      $set: {
+        slug: slugify(payload.title),
+        ...payload,
+      },
+    },
     {
       new: true,
       runValidators: true,
-    }
+    },
   );
 
   // Optionally populate referenced locations and providers on the returned document
   if (populateRelations) {
-    query.populate("locations").populate("providerIds");
+    query.populate("locations")
+    // .populate("providerIds");
   }
 
   // Execute and return updated service (or null if ID does not exist)
@@ -82,4 +149,11 @@ async function deleteServiceById(id) {
   // Delete matching service document and return it (or null if not found)
   return await Service.findByIdAndDelete(id);
 }
-module.exports = { createNewService, getAllServices,getServiceById,getServiceBySlug,updateServiceById,deleteServiceById };
+module.exports = {
+  createNewService,
+  getAllServices,
+  getServiceById,
+  getServiceBySlug,
+  updateServiceById,
+  deleteServiceById,
+};
