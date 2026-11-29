@@ -65,13 +65,13 @@ export default function CreateServiceProviderPage({
     profileImage: null 
   });
 
-  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [serviceSearch, setServiceSearch] = useState("");
   const [locationSearch, setLocationSearch] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const fileInputRef = useRef(null);
 
   // Filter services by name or service code
   const filteredServices = useMemo(() => {
@@ -199,7 +199,7 @@ export default function CreateServiceProviderPage({
     .filter((item) => Boolean(item));
 
   return (
-    <div className="min-h-screen bg-slate-50/70 px-4 py-6 text-slate-900">
+    <div className="min-h-screen bg-slate-50/70 px-0 sm:px-4 py-6 text-slate-900">
       <div className="mx-auto max-w-2xl">
         {/* Top Back Link & Heading */}
         <div className="mb-5">

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 /**
  * Admin Service Providers directory table page.
@@ -43,6 +44,8 @@ export default function ProvidersListPage({}) {
   const [locationFilter, setLocationFilter] = useState("all");
   const [page, setPage] = useState(1);
   const pageSize = 6;
+
+  const navigate = useNavigate()
 
   // Sync rows when parent provides updated data
   useEffect(() => {}, []);
@@ -135,7 +138,7 @@ export default function ProvidersListPage({}) {
 
           <button
             type="button"
-            onClick={() => {}}
+            onClick={() => {navigate("/admin/service-providers/new")}}
             className="inline-flex items-center gap-2 rounded-xl bg-[#0b3b36] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#092f2b] active:scale-[0.99]"
           >
             <Plus className="h-4 w-4" />
