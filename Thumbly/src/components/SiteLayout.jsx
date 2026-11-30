@@ -13,12 +13,13 @@ export default function SiteLayout() {
       <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-lg font-bold text-white">
+            {/* <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-lg font-bold text-white">
               T
             </span>
             <span className="font-display text-xl font-extrabold tracking-tight text-primary">
               Thumbly<span className="text-accent">.</span>In
-            </span>
+            </span> */}
+            <img className="w-auto h-10 sm:h-15" src="/logo/light_logo.png" alt="" srcset="" />
           </Link>
           <nav className="hidden items-center gap-8 text-sm font-semibold text-body md:flex">
             <NavLink to="/services" className="hover:text-primary">

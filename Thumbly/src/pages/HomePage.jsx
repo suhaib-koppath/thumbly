@@ -15,7 +15,7 @@ export default function HomePage() {
   
   return (
     <main className="min-h-screen">
-      <section className="relative isolate overflow-hidden bg-primary px-5 pb-16 pt-16 lg:px-8 lg:pb-24 lg:pt-24">
+      <section className="relative isolate overflow-hidden bg-primary px-5 pb-16 pt-16 lg:px-8 lg:pb-24 lg:pt-24 bg-[linear-gradient(135deg,#CF27F0_0%,#A420FF_10%,#7905FC_25%,#2701B6_48%,#16007A_75%,#0B0047_100%)]">
         <div className="absolute -right-28 -top-32 -z-10 h-96 w-96 rounded-full bg-accent/20 blur-3xl" />
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
           <div>
