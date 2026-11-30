@@ -38,7 +38,7 @@ export default function SearchPanel({
           onChange={(e) => setCurrentLocation(e.target.value)}
           className="w-full bg-transparent text-sm text-heading outline-none"
         >
-          {locations.map((location) => (
+          {locations?.map((location) => (
             <option key={location._id}>{location?.place}</option>
           ))}
         </select>

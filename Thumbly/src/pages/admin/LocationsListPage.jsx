@@ -1,8 +1,32 @@
 import { useEffect, useMemo, useState } from "react";
 import AdminRecordsPage from "../../components/AdminRecordsPage";
 import { Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { getAllLocations } from "../../features/location/location";
+import { useNavigate } from "react-router-dom";
 export default function LocationsListPage({
 }) {
+
+  const navigate = useNavigate()
+  const [locationData,setLocationData] = useState({})
+  const [locationDataLoading,setLocationDataLoading] = useState(true)
+  const [locationStatus,setlocationStatus] = useState(true)
+  const [currentPage,setCurrentPage] = useState(1)
+  const [searchQuery, setSearchQuery] = useState("");
+  useEffect(()=>{
+    fetchAllLocations()
+  },[currentPage,searchQuery])
+  async function fetchAllLocations(){
+    try {
+      setLocationDataLoading(true)
+      const data =await getAllLocations({page:currentPage,limit:5,search:searchQuery})
+      console.log(data?.data);
+      setLocationData(data?.data)
+    } catch (error) {
+      console.error(error?.response?.data?.message || error.message)
+    }finally{
+      setLocationDataLoading(false)
+    }
+  }
   // Fallback demo records matching the screenshot when no external list is passed
   const initialLocations = [
         {
@@ -37,7 +61,6 @@ export default function LocationsListPage({
         },
       ]
         const [rows, setRows] = useState(initialLocations);
-  const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all"); // "all" | "active" | "inactive"
   const [page, setPage] = useState(1);
   const pageSize = 6;
@@ -136,12 +159,12 @@ export default function LocationsListPage({
             </div>
 
             <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              value={locationStatus}
+              onChange={(e) => setlocationStatus(e.target.value)}
               aria-label="Filter by status"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-slate-300 focus:outline-none sm:w-36"
             >
-              <option value="all">All status</option>
+              <option value="" >All status</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
             </select>
@@ -164,7 +187,7 @@ export default function LocationsListPage({
               </thead>
 
               <tbody className="divide-y divide-slate-100 text-sm">
-                {paginatedLocations.length === 0 ? (
+                {locationData?.locations?.length === 0 ? (
                   <tr>
                     <td
                       colSpan={8}
@@ -174,15 +197,15 @@ export default function LocationsListPage({
                     </td>
                   </tr>
                 ) : (
-                  paginatedLocations.map((location) => {
+                  locationData?.locations?.map((location) => {
                     const active = Boolean(location.isActive);
                     return (
                       <tr
-                        key={location._id || location.name}
+                        key={location._id || location.place}
                         className="transition hover:bg-slate-50/80"
                       >
                         <td className="py-4 pr-4 font-bold text-slate-900">
-                          {location.name}
+                          {location.place}
                         </td>
                         <td className="px-4 py-4 text-slate-600">
                           {location.district}

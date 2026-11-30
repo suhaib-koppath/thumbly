@@ -1,129 +1,84 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import {
+  deleteServiceProvider,
+  getAllServiceProviders,
+} from "../../features/providers/providers";
+import toast from "react-hot-toast";
+import normalizeList from "../../utils/normalizeList";
 
 /**
  * Admin Service Providers directory table page.
  * Supports search, status/service/location filters, pagination, and row actions.
  */
 export default function ProvidersListPage({}) {
-  // Fallback demo records matching the screenshot when external providers aren't passed
-  const initialProviders = [
-    {
-      _id: "1",
-      name: "Suresh Kumar",
-      phone: "+919876543212",
-      services: ["Electrical Work"],
-      locations: ["Kottayam"],
-      isActive: true,
-      createdAt: "2026-11-15",
-    },
-    {
-      _id: "2",
-      name: "Niyas Basheer",
-      phone: "+919876543215",
-      services: ["Plumbing"],
-      locations: ["Kottayam", "Kumarakom"],
-      isActive: true,
-      createdAt: "2026-11-16",
-    },
-    {
-      _id: "3",
-      name: "Abdul Rahman",
-      phone: "+919876543210",
-      services: ["Coconut Climbing"],
-      locations: ["Changanassery"],
-      isActive: false,
-      createdAt: "2026-11-17",
-    },
-  ];
-  const [rows, setRows] = useState(initialProviders);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all"); // "all" | "active" | "inactive"
-  const [serviceFilter, setServiceFilter] = useState("all");
-  const [locationFilter, setLocationFilter] = useState("all");
-  const [page, setPage] = useState(1);
-  const pageSize = 6;
+  const navigate = useNavigate();
+  const [serviceProvider, setserviceProvider] = useState({});
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const navigate = useNavigate()
+  const [searchQuery, setSearchQuery] = useState();
+  const [statusFilter, setStatusFilter] = useState();
+  const [serviceFilter, setServiceFilter] = useState();
+  const [locationFilter, setLocationFilter] = useState();
 
   // Sync rows when parent provides updated data
-  useEffect(() => {}, []);
-
-  // Reset pagination to page 1 when filters or search change
   useEffect(() => {
-    setPage(1);
-  }, [searchQuery, statusFilter, serviceFilter, locationFilter]);
+    fetchProviders();
+  }, [currentPage, searchQuery, statusFilter, locationFilter, serviceFilter]);
+  const fetchProviders = async () => {
+    try {
+      const data = await getAllServiceProviders({
+        page: currentPage,
+        limit: 5,
+        search: searchQuery,
+        status: statusFilter,
+        locationId: locationFilter,
+        serviceId: serviceFilter,
+      });
+      console.log(data);
+      setserviceProvider(data);
+    } catch (error) {
+      console.log(error?.response?.data || error?.message);
+    }
+  };
 
-  // Extract unique service names for the "All services" dropdown
-  const serviceOptions = useMemo(() => {
-    const set = new Set();
-    rows.forEach((p) => {
-      normalizeList(p.services).forEach((s) => set.add(s));
-    });
-    return Array.from(set);
-  }, [rows]);
-
-  // Extract unique location names for the "All locations" dropdown
-  const locationOptions = useMemo(() => {
-    const set = new Set();
-    rows.forEach((p) => {
-      normalizeList(p.locations).forEach((l) => set.add(l));
-    });
-    return Array.from(set);
-  }, [rows]);
-
-  // Filter rows across search query, status, service, and location
-  const filteredProviders = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-
-    return rows.filter((provider) => {
-      const active = Boolean(provider.isActive);
-      if (statusFilter === "active" && !active) return false;
-      if (statusFilter === "inactive" && active) return false;
-
-      const servicesList = normalizeList(provider.services);
-      const locationsList = normalizeList(provider.locations);
-
-      if (serviceFilter !== "all" && !servicesList.includes(serviceFilter)) {
-        return false;
-      }
-
-      if (locationFilter !== "all" && !locationsList.includes(locationFilter)) {
-        return false;
-      }
-
-      if (!q) return true;
-
-      const servicesText = servicesList.join(", ").toLowerCase();
-      const locationsText = locationsList.join(", ").toLowerCase();
-
-      return (
-        provider.name?.toLowerCase().includes(q) ||
-        provider.phone?.toLowerCase().includes(q) ||
-        servicesText.includes(q) ||
-        locationsText.includes(q)
-      );
-    });
-  }, [rows, searchQuery, statusFilter, serviceFilter, locationFilter]);
-
-  const totalCount = filteredProviders.length;
-  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-  const safePage = Math.min(page, totalPages);
-
-  const paginatedProviders = useMemo(() => {
-    const start = (safePage - 1) * pageSize;
-    return filteredProviders.slice(start, start + pageSize);
-  }, [filteredProviders, safePage, pageSize]);
-
-  const startIndex = totalCount === 0 ? 0 : (safePage - 1) * pageSize + 1;
-  const endIndex = Math.min(safePage * pageSize, totalCount);
-
+  const handleEdit = (id) => {
+    navigate(`/admin/service-providers/edit/${id}`);
+  };
   // Delete provider via parent callback or local state fallback
-  const handleDeleteClick = async () => {};
+  const handleDeleteClick = async (providerId, providerName) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete this ${providerName} service provider ?`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const data = await deleteServiceProvider(providerId);
+      toast.success(data?.message || `${providerName} service deleted`);
+      setserviceProvider((prevProvider) => {
+        if (!prevProvider) return prevProvider;
+
+        const updatedData = prevProvider.data.filter(
+          (item) => item._id !== providerId,
+        );
+
+        return {
+          ...prevProvider,
+          count: updatedData.length,
+          data: updatedData,
+        };
+      });
+      // Update state / refetch services list here
+    } catch (error) {
+      console.error("Failed to delete service:", error);
+      toast.error(error?.response?.data?.message);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50/70 px-6 py-6 text-slate-900">
+    <div className="min-h-screen bg-slate-50/70 px-0 sm:px-6 py-6 text-slate-900">
       <div className="mx-auto max-w-6xl">
         {/* Header */}
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -138,7 +93,9 @@ export default function ProvidersListPage({}) {
 
           <button
             type="button"
-            onClick={() => {navigate("/admin/service-providers/new")}}
+            onClick={() => {
+              navigate("/admin/service-providers/new");
+            }}
             className="inline-flex items-center gap-2 rounded-xl bg-[#0b3b36] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#092f2b] active:scale-[0.99]"
           >
             <Plus className="h-4 w-4" />
@@ -167,24 +124,22 @@ export default function ProvidersListPage({}) {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 aria-label="Filter by status"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-slate-300 focus:outline-none sm:w-36"
+                className="capitalize w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-slate-300 focus:outline-none sm:w-36"
               >
-                <option value="all">All status</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
+                {serviceProvider?.filters?.statuses?.map((status) => (
+                  <option value={status.value}>{status.label}</option>
+                ))}
               </select>
 
               <select
                 value={serviceFilter}
                 onChange={(e) => setServiceFilter(e.target.value)}
                 aria-label="Filter by service"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-slate-300 focus:outline-none sm:w-40"
+                className="capitalize w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-slate-300 focus:outline-none sm:w-40"
               >
-                <option value="all">All services</option>
-                {serviceOptions.map((service) => (
-                  <option key={service} value={service}>
-                    {service}
-                  </option>
+                <option value="">All services</option>
+                {serviceProvider?.filters?.services?.map((service) => (
+                  <option value={service._id}>{service.title}</option>
                 ))}
               </select>
 
@@ -194,11 +149,9 @@ export default function ProvidersListPage({}) {
                 aria-label="Filter by location"
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-slate-300 focus:outline-none sm:w-40"
               >
-                <option value="all">All locations</option>
-                {locationOptions.map((loc) => (
-                  <option key={loc} value={loc}>
-                    {loc}
-                  </option>
+                <option value="">All locations</option>
+                {serviceProvider?.filters?.locations?.map((location) => (
+                  <option value={location._id}>{location.place}</option>
                 ))}
               </select>
             </div>
@@ -206,7 +159,7 @@ export default function ProvidersListPage({}) {
 
           {/* Table */}
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+            <table className="capitalize w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-100 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
                   <th className="py-3 pr-4">Provider</th>
@@ -219,8 +172,8 @@ export default function ProvidersListPage({}) {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {paginatedProviders.length === 0 ? (
+              <tbody className="capitalize divide-y divide-slate-100 text-sm">
+                {serviceProvider?.data?.length === 0 ? (
                   <tr>
                     <td
                       colSpan={7}
@@ -230,8 +183,7 @@ export default function ProvidersListPage({}) {
                     </td>
                   </tr>
                 ) : (
-                  paginatedProviders.map((provider) => {
-                    const active = Boolean(provider.isActive);
+                  serviceProvider?.data?.map((provider) => {
                     const servicesText =
                       normalizeList(provider.services).join(", ") || "—";
                     const locationsText =
@@ -257,12 +209,14 @@ export default function ProvidersListPage({}) {
                         <td className="px-4 py-4">
                           <span
                             className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${
-                              active
+                              provider?.status == "active"
                                 ? "bg-teal-50 text-teal-700"
                                 : "bg-slate-100 text-slate-600"
                             }`}
                           >
-                            {active ? "Active" : "Inactive"}
+                            {provider?.status == "active"
+                              ? "Active"
+                              : "Inactive"}
                           </span>
                         </td>
                         <td className="px-4 py-4 text-slate-600 tabular-nums">
@@ -272,7 +226,9 @@ export default function ProvidersListPage({}) {
                           <div className="inline-flex items-center justify-end gap-3 text-slate-500">
                             <button
                               type="button"
-                              onClick={() => {}}
+                              onClick={() => {
+                                handleEdit(provider._id);
+                              }}
                               title="Edit provider"
                               aria-label={`Edit ${provider.name}`}
                               className="transition hover:text-slate-800"
@@ -281,7 +237,9 @@ export default function ProvidersListPage({}) {
                             </button>
                             <button
                               type="button"
-                              onClick={() => {}}
+                              onClick={() => {
+                                handleDeleteClick(provider._id, provider.name);
+                              }}
                               title="Delete provider"
                               aria-label={`Delete ${provider.name}`}
                               className="transition hover:text-slate-800"
@@ -290,7 +248,7 @@ export default function ProvidersListPage({}) {
                             </button>
                             <button
                               type="button"
-                              onClick={() =>{}}
+                              onClick={() => {}}
                               title="View provider"
                               aria-label={`View ${provider.name}`}
                               className="transition hover:text-slate-800"
@@ -310,27 +268,35 @@ export default function ProvidersListPage({}) {
           {/* Footer + Pagination */}
           <div className="mt-5 flex flex-col items-center justify-between gap-4 border-t border-slate-100 pt-4 text-sm sm:flex-row">
             <p className="text-slate-500">
-              Showing {startIndex}–{endIndex} of {totalCount}
+              {/* Showing {startIndex}–{endIndex} of {totalCount} */}
             </p>
 
             <div className="flex items-center gap-3">
               <button
                 type="button"
-                disabled={safePage <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={serviceProvider?.pagination?.page <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 Previous
               </button>
 
               <span className="px-1 text-sm text-slate-500">
-                Page {safePage} of {totalPages}
+                Page {serviceProvider?.pagination?.page} of{" "}
+                {serviceProvider?.pagination?.totalPages}
               </span>
 
               <button
                 type="button"
-                disabled={safePage >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={
+                  serviceProvider?.pagination?.page >=
+                  serviceProvider?.pagination?.totalPages
+                }
+                onClick={() =>
+                  setCurrentPage((p) =>
+                    Math.min(serviceProvider?.pagination?.totalPages, p + 1),
+                  )
+                }
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 Next
@@ -343,23 +309,6 @@ export default function ProvidersListPage({}) {
   );
 }
 
-/**
- * Normalize string, array of strings, or array of populated objects ({ name } / { title })
- * into a clean array of display labels.
- */
-function normalizeList(value) {
-  if (!value) return [];
-  const arr = Array.isArray(value) ? value : [value];
-  return arr
-    .map((item) => {
-      if (typeof item === "string") return item.trim();
-      if (item && typeof item === "object") {
-        return (item.name || item.title || "").trim();
-      }
-      return "";
-    })
-    .filter(Boolean);
-}
 
 /**
  * Format ISO or YYYY-MM-DD date string cleanly.

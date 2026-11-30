@@ -5,8 +5,29 @@ const LOCATION = '/location'
 /**
  * Fetch all locations from the backend.
  */
-export async function getAllLocations() {
-  const response = await api.get(`${LOCATION}/`);
+export async function getAllLocations({
+  page = 1,
+  limit = 5,
+  search = "",
+  status =""
+} = {}) {
+  const pageNum = Math.max(1, Number(page) || 1);
+  const limitNum = Math.max(1, Number(limit) || 5);
+  const trimmedSearch = typeof search === "string" ? search.trim() : "";
+
+  const params = {
+    page: pageNum,
+    limit: limitNum,
+  };
+
+  if (trimmedSearch) {
+    params.search = trimmedSearch;
+  }
+  if(status){
+    params.status = status
+  }
+
+  const response = await api.get(LOCATION, { params });
   return response.data;
 }
 
@@ -54,7 +75,7 @@ export async function partiallyUpdateLocationById(
   id,
   payload
 ) {
-  const response = await api.patch>>(
+  const response = await api.patch(
     `${LOCATION}/${id}`,
     payload
   );
@@ -67,7 +88,7 @@ export async function partiallyUpdateLocationById(
 export async function deleteLocationById(
   id
 ) {
-  const response = await api.delete>>(
+  const response = await api.delete(
     `${LOCATION}/${id}`
   );
   return response.data;
@@ -94,4 +115,3 @@ export async function getNearestLocation({
   return response.data;
 }
 
-export default api;

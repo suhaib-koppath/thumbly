@@ -37,7 +37,7 @@ const serviceSchema = new mongoose.Schema(
     providers: [
       {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Provider",
+        ref: "ServiceProvider",
       },
     ],
 

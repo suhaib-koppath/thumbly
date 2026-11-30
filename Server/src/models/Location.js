@@ -1,33 +1,33 @@
-const mongoose =require("mongoose") ;
+const mongoose = require("mongoose");
 
 const locationSchema = new mongoose.Schema(
   {
     place: {
       type: String,
       required: true,
-      lowercase:true,
+      lowercase: true,
       trim: true,
     },
     district: {
       type: String,
       required: true,
-      lowercase:true,
+      lowercase: true,
       trim: true,
     },
     state: {
       type: String,
       default: "kerala",
-      lowercase:true,
+      lowercase: true,
     },
     country: {
       type: String,
       default: "India",
-      lowercase:true,
+      lowercase: true,
     },
     pincode: {
       type: String,
     },
-    // GeoJSON format: [longitude, latitude] 
+    // GeoJSON format: [longitude, latitude]
     coordinates: {
       type: {
         type: String,
@@ -37,15 +37,16 @@ const locationSchema = new mongoose.Schema(
       coordinates: {
         type: [Number], // [lng, lat] e.g. [76.1912, 10.8058]
         // required: false,
-        default:[76.1912, 10.8058]
+        default: [76.1912, 10.8058],
       },
     },
-    isActive: {
-      type: Boolean,
-      default: true,
+    status: {
+      type: String,
+      enum: ["active", "inactive"],
+      default: "active",
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 locationSchema.index({ coordinates: "2dsphere" });

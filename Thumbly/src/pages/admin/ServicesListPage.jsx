@@ -114,7 +114,7 @@ export default function ServicesListPage() {
               aria-label="Filter by status"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-slate-300 focus:outline-none sm:w-36"
             >
-              <option value="all">All status</option>
+              <option value={null}>All status</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
             </select>
@@ -123,7 +123,7 @@ export default function ServicesListPage() {
           {/* Services Table */}
           <div className="overflow-x-auto">
             <table
-              className="w-full border-collapse text-left"
+              className="capitalize w-full border-collapse text-left"
               onClick={() => console.log(services)}
             >
               <thead>

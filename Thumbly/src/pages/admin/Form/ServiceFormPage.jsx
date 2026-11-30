@@ -23,7 +23,7 @@ export default function ServiceFormPage() {
   const { slug = null } = useParams();
   const navigate = useNavigate();
   const [locations, setLocations] = useState([]);
-  const [searchlocations, setSearchLocations] = useState("");
+  const [searchlocation, setSearchLocation] = useState("");
   // Form state
   const [serviceFormData, setServiceFormData] = useState({
     name: "",
@@ -37,11 +37,14 @@ export default function ServiceFormPage() {
 
   useEffect(() => {
     fetchlocations();
-  }, []);
+  }, [searchlocation]);
+  
   async function fetchlocations() {
     try {
-      const data = await getAllLocations();
-      setLocations(data?.data);
+      const data = await getAllLocations({search:searchlocation});
+      console.log(data?.data.locations);
+      
+      setLocations(data?.data?.locations);
     } catch (error) {
       console.log(error?.response);
 
@@ -57,6 +60,7 @@ export default function ServiceFormPage() {
   }, [slug]);
 
   async function fetchService() {
+    if(!slug) return
     try {
       const data = await getServiceBySlug({ slug });
       console.log("slug data");
@@ -79,7 +83,6 @@ export default function ServiceFormPage() {
     }
   }
 
-  const [locationSearch, setLocationSearch] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const fileInputRef = useRef(null);
@@ -143,7 +146,9 @@ export default function ServiceFormPage() {
 
       formData.append("title", serviceFormData.name);
       formData.append("description", serviceFormData.description);
-      formData.append("locations", locationIds);
+      locationIds.forEach((id) => {
+        formData.append("locations[]", id);
+      });
       formData.append("imageFile", serviceFormData.imageFile);
       formData.append(
         "status",
@@ -172,8 +177,6 @@ export default function ServiceFormPage() {
       setSubmitting(false);
     }
   };
-
-  
 
   return (
     <div className="min-h-screen bg-slate-50/70 px-1 sm:px-4 py-6 text-slate-900">
@@ -417,8 +420,8 @@ export default function ServiceFormPage() {
                 <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  value={locationSearch}
-                  onChange={(e) => setLocationSearch(e.target.value)}
+                  value={searchlocation}
+                  onChange={(e) => setSearchLocation(e.target.value)}
                   placeholder="Search locations..."
                   className="w-full py-2.5 pr-3.5 pl-9 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
                 />

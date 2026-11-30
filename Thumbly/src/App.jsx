@@ -84,7 +84,15 @@ export default function App() {
                       element={<LocationFormPage />}
                     />
                     <Route
+                      path="/admin/locations/edit/:id"
+                      element={<LocationFormPage />}
+                    />
+                    <Route
                       path="/admin/service-providers/new"
+                      element={<CreateServiceProviderPage />}
+                    />
+                    <Route
+                      path="/admin/service-providers/edit/:id"
                       element={<CreateServiceProviderPage />}
                     />
                   </Route>

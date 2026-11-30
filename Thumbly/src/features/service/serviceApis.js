@@ -3,19 +3,37 @@ import api from "../../lib/axios";
 const SERVICE = "/service";
 
 /**
- * Fetch all services from the backend.
+ * Fetch paginated services with optional search, location population, and status filtering.
  */
-export async function getServices({
+export const getServices= async({
   page = 1,
-  limit = 10,
+  limit = 5,
   search = "",
-  providers = false,
-  locations = true,
+  locationsId = "",
   status = "",
-}) {
-  const response = await api.get(
-    `${SERVICE}?page=${page}&limit=${limit}&search=${search}&locations=${locations}&status=${status}`,
-  );
+}) => {
+  const trimmedSearch = search.trim();
+  const normalizedStatus = status.trim();
+
+  // Build query params cleanly and omit empty/default-all filters
+  const params= {
+    page,
+    limit,
+    locationsId,
+  };
+
+  if (trimmedSearch) {
+    params.search = trimmedSearch;
+  }
+
+  if (normalizedStatus && normalizedStatus.toLowerCase() !== "all") {
+    params.status = normalizedStatus;
+  }
+
+  const response = await api.get(SERVICE, {
+    params,
+  });
+
   return response.data;
 }
 

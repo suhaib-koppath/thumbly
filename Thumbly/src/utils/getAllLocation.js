@@ -13,7 +13,7 @@ const useGetAllLocation = () => {
     try {
       const locations = await getAllLocations();
       console.log(locations?.data);
-      setLocations(locations?.data);
+      setLocations(locations?.data?.locations);
       setCurrentLocation(locations?.data[0]);
     } catch (error) {
       toast.error(

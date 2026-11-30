@@ -29,6 +29,7 @@ async function createNewLocation(req, res) {
         data: isExist,
       });
     const location = await createLocation(req.body);
+    
     return res.status(201).json({
       success: true,
       message: "Location Create",
@@ -44,7 +45,12 @@ async function createNewLocation(req, res) {
 }
 async function getAllLocations(req, res) {
   try {
-    const locations = await allLocation();
+    const {page,limit,search="",status=""} = req.query
+    let filter={}
+    if(status){
+      filter.status=status.trim()
+    }
+    const locations = await allLocation({page,limit,search},filter);
     return res.status(201).json({
       success: true,
       message: "Fetch All Location",

@@ -1,14 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Sparkles, Users } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import CategoryGrid from "../components/CategoryGrid";
 import ProviderCard from "../components/ProviderCard";
 import SearchPanel from "../components/SearchPanel";
 import { providers } from "../data/directory";
+import { getServices } from "../features/service/serviceApis";
+import { useStateContext } from "../context/stateContext";
+import { getTopServiceProviders } from "../features/providers/providers";
 export default function HomePage() {
-  const [query, setQuery] = useState("");
-  const [location, setLocation] = useState("All locations");
   const navigate = useNavigate();
+
+  const { currentLocation, searchQuery,homePageData,homeDataLoading } = useStateContext();
+  
   return (
     <main className="min-h-screen">
       <section className="relative isolate overflow-hidden bg-primary px-5 pb-16 pt-16 lg:px-8 lg:pb-24 lg:pt-24">
@@ -62,19 +66,18 @@ export default function HomePage() {
         </div>
         <div className="mx-auto mt-0 sm:mt-14 max-w-7xl lg:mt-20">
           <SearchPanel
-            query={query}
-            setQuery={setQuery}
-            location={location}
-            setLocation={setLocation}
             onSearch={() =>
               navigate(
-                `/services?q=${encodeURIComponent(query)}&location=${encodeURIComponent(location)}`,
+                `/services?q=${encodeURIComponent(searchQuery)}&location=${encodeURIComponent(currentLocation?.place)}`,
               )
             }
           />
         </div>
       </section>
-      <section id="categories" className="mx-auto max-w-7xl px-3 sm:px-5 py-20 lg:px-8">
+      <section
+        id="categories"
+        className="mx-auto max-w-7xl px-3 sm:px-0 py-20 lg:px-3 xl:px-5"
+      >
         <div className="mb-8">
           <p className="mb-2 text-xs font-extrabold uppercase tracking-[.18em] text-accent">
             Browse by need
@@ -83,7 +86,7 @@ export default function HomePage() {
             What can we help with?
           </h2>
         </div>
-        <CategoryGrid />
+        <CategoryGrid homePageData={homePageData?.servicesData} />
       </section>
       <section className="bg-surface px-5 py-20 lg:px-8">
         <div className="mx-auto max-w-7xl">
@@ -107,7 +110,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="mt-9 grid gap-5 lg:grid-cols-3">
-            {providers.slice(0, 3).map((provider) => (
+            {homePageData?.topProvidersData.slice(0, 4).map((provider) => (
               <ProviderCard key={provider.id} provider={provider} />
             ))}
           </div>

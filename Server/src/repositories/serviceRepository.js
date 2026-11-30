@@ -15,8 +15,7 @@ function escapeRegex(value = "") {
 }
 
 async function getAllServices({
-  locations = false,
-  providers = false,
+  locationId,
   search = "",
   page = 1,
   status = "",
@@ -37,6 +36,10 @@ async function getAllServices({
     filter.status = normalizedStatus;
   }
 
+  if (locationId) {
+    validateObjectId(locationId, "location id");
+    filter.locations = { $in: locationId };
+  }
   if (trimmedSearch) {
     const regex = new RegExp(escapeRegex(trimmedSearch), "i");
     filter.$or = [
@@ -51,15 +54,9 @@ async function getAllServices({
   const query = Service.find(filter)
     .sort({ createdAt: -1 })
     .skip(skip)
-    .limit(limitNum);
-
-  if (locations) {
-    query.populate("locations");
-  }
-
-  if (providers) {
-    query.populate("providers");
-  }
+    .limit(limitNum)
+    .populate("locations");
+    // .populate("providers");
 
   // Execute the services query and total matching count in parallel
   const [services, totalCount] = await Promise.all([
@@ -135,7 +132,7 @@ async function updateServiceById(
 
   // Optionally populate referenced locations and providers on the returned document
   if (populateRelations) {
-    query.populate("locations")
+    query.populate("locations");
     // .populate("providerIds");
   }
 

@@ -10,8 +10,52 @@ const findlocationByfilter = async (filter) => {
   return await Location.findOne(filter);
 };
 
-const allLocation = async (filter) => {
-  return await Location.find(filter).sort({ createdAt: -1 });
+function escapeRegex(value = "") {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+const allLocation = async (
+  { search = "", page = 1, limit = 10 } = {},
+  filter = {},
+) => {
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 10));
+  const skip = (pageNum - 1) * limitNum;
+
+  const queryFilter = { ...(filter || {}) };
+  const trimmedSearch = typeof search === "string" ? search.trim() : "";
+
+  if (trimmedSearch) {
+    const regex = new RegExp(escapeRegex(trimmedSearch), "i");
+    queryFilter.$or = [
+      { place: regex },
+      // { address: regex },
+      // { city: regex },
+    ];
+  }
+
+  const [locations, totalCount] = await Promise.all([
+    Location.find(queryFilter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum)
+      .exec(),
+    Location.countDocuments(queryFilter),
+  ]);
+
+  const totalPages = Math.ceil(totalCount / limitNum) || 0;
+
+  return {
+    locations,
+    pagination: {
+      totalCount,
+      totalPages,
+      currentPage: pageNum,
+      limit: limitNum,
+      hasNextPage: pageNum < totalPages,
+      hasPrevPage: pageNum > 1,
+    },
+  };
 };
 
 const locationById = async (id) => {

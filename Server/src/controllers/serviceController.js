@@ -38,13 +38,11 @@ const getServices = async (req, res) => {
       page = 1,
       limit = 1,
       search = "",
-      providers = false,
-      locations = true,
+      locationId="",
       status = "",
     } = req.query;
     const services = await getAllServices({
-      locations,
-      providers,
+      locationId,
       search,
       page,
       status,
