@@ -32,9 +32,7 @@ exports.register = async (req, res) => {
     const { fullName, email, password } = req.body;
 
     const existingUser = await findUserByEmailAndVerified({ email });
-    console.log(existingUser);
-
-    if (existingUser) {
+    if (existingUser && existingUser.isVerified) {
       return res.status(400).json({ message: "Email already registered" });
     }
 
@@ -156,7 +154,10 @@ exports.forgotPassword = async (req, res) => {
 
     const user = await User.findOne({ email });
     if (!user) return res.status(404).json({ message: "User not found" });
-
+    if (!user.isVerified)
+      return res
+        .status(403)
+        .json({ message: "Please verify your email first" });
     const otp = generateOtp();
     user.otp = otp;
     user.otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes

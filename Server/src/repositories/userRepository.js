@@ -39,6 +39,7 @@ async function createOrUpdateUser({
         $set: {
           fullName: fullName.trim(),
           email: normalizedEmail,
+          passwordHash: password,
           otp,
           otpExpiry,
         },

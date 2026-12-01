@@ -20,8 +20,13 @@ export function AuthProvider({ children }) {
   const [userloading, setuserLoading] = useState(true);
   const token = localStorage.getItem("token");
   const fetchUser = async () => {
-    setuserLoading(true);
     try {
+      setuserLoading(true);
+      if (!token) {
+        setUser(null);
+        setuserLoading(false);
+        return;
+      }
       const userData = await getUserProfile();
       setUser(userData.user ?? null);
     } catch (error) {

@@ -2,20 +2,20 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AuthCard from "../components/AuthCard";
 import toast from "react-hot-toast";
-import { verifyOtp } from "../features/auth/authApis";
+import { resetPassword, verifyOtp } from "../features/auth/authApis";
 import { useAuth } from "../context/authContext";
 export default function OtpVerificationPage() {
   const [params] = useSearchParams();
   const email = params.get("email") || "";
   const purpose = params.get("purpose") || "register";
   const [otp, setOtp] = useState("");
-  const [error, setError] = useState("");
+  const [resetToken, setResetToken] = useState("");
   const [verified, setVerified] = useState(false);
   const [resetComplete, setResetComplete] = useState(false);
   const navigate = useNavigate();
-  
-    const { setUser } = useAuth();
-  
+
+  const { setUser } = useAuth();
+
   async function submit(event) {
     event.preventDefault();
     if (!/^\d{6}$/.test(otp)) {
@@ -23,28 +23,27 @@ export default function OtpVerificationPage() {
       return;
     }
     try {
-      const data = await verifyOtp({ email, otp });
-console.log(data);
-
-      if (purpose == "purpose") {
+      setVerified(true);
+      if (purpose == "register") {
+        const data = await verifyOtp({ email, otp });
+        const message = data?.message || "Verify";
+        toast.success(message);
         setUser(data.user);
-        localStorage.setItem("token",data.token)
+        localStorage.setItem("token", data.token);
+        navigate(`/`);
+      } else {
+        const data = await verifyOtp({ email, otp, type: "forgot" });
+        const message = data?.message || "Verify";
+        toast.success(message);
+        setResetToken(data.resetToken);
       }
-      const message = data?.message || "Verify";
-      toast.success(message);
-      navigate(`/`);
-
     } catch (error) {
       const apiMessage =
-        error?.response
-          ?.data?.message ||
-        (error instanceof Error ? error.message : "Verification failed.");
-      // setErroorr(apiMessage);
+        error?.response?.data?.message || "Verification failed.";
       console.log(error?.response?.data);
 
       toast.error(apiMessage);
     }
-    setVerified(true);
   }
   return (
     <AuthCard
@@ -79,25 +78,38 @@ console.log(data);
             placeholder="000000"
           />
         </label>
-        {error && (
-          <p role="alert" className="text-sm font-semibold text-red-700">
-            {error}
-          </p>
-        )}
         <button className="w-full rounded-xl bg-primary px-5 py-3.5 text-sm font-extrabold text-white hover:bg-primary-hover">
           Verify code
         </button>
       </form>
       {verified && purpose === "reset" && !resetComplete && (
         <form
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
             const values = new FormData(event.currentTarget);
-            if (values.get("password") !== values.get("confirmPassword")) {
-              setError("Your passwords do not match.");
+            const password = values.get("password");
+            const confirmPassword = values.get("confirmPassword");
+            if (!password || password.length < 8) {
+              toast.error("Password must be at least 8 characters long.");
               return;
             }
-            setResetComplete(true);
+            if (password !== confirmPassword) {
+              toast.error("Your passwords do not match.");
+              return;
+            }
+            try {
+              // Here you would call your API to reset the password using the resetToken
+              const data = await resetPassword({ resetToken, newPassword:password });
+              console.log(data);
+              
+              toast.success(data?.message || "Password reset successful.");
+            } catch (error) {
+              toast.error(
+                error?.response?.data?.message ||
+                  error.message ||
+                  "Password reset failed",
+              );
+            }
           }}
           className="mt-5 space-y-4 rounded-xl bg-background p-4"
         >
@@ -126,11 +138,6 @@ console.log(data);
               className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 font-normal outline-none focus:border-primary"
             />
           </label>
-          {error && (
-            <p role="alert" className="text-sm font-semibold text-red-700">
-              {error}
-            </p>
-          )}
           <button className="w-full rounded-xl bg-primary px-5 py-3.5 text-sm font-extrabold text-white hover:bg-primary-hover">
             Save new password
           </button>
