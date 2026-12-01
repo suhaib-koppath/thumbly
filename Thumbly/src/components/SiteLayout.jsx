@@ -1,16 +1,17 @@
-import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import SiteFooter from "./SiteFooter";
-// import { useDemoAuth } from "./DemoAuthProvider";
 import UserAvatarMenu from "./UserAvatarMenu";
 import { useAuth } from "../context/authContext";
 export default function SiteLayout() {
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
+  const {pathname} = useLocation()
+  useEffect(()=>{window.scrollTo(0,0)},[pathname])
   return (
     <div className="min-h-screen overflow-x-hidden">
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
+      <header className="fixed w-full top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5">
             {/* <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-lg font-bold text-white">
@@ -19,7 +20,7 @@ export default function SiteLayout() {
             <span className="font-display text-xl font-extrabold tracking-tight text-primary">
               Thumbly<span className="text-accent">.</span>In
             </span> */}
-            <img className="w-auto h-10 sm:h-15" src="/logo/light_logo.png" alt="" srcset="" />
+            <img className="w-auto h-10 sm:h-15" src="/logo/light_logo.png" alt="" srcSet="" />
           </Link>
           <nav className="hidden items-center gap-8 text-sm font-semibold text-body md:flex">
             <NavLink to="/services" className="hover:text-primary">
@@ -76,7 +77,8 @@ export default function SiteLayout() {
           </nav>
         )}
       </header>
-      <Outlet />
+      <div className="pt-15">
+      <Outlet /></div>
       <SiteFooter />
     </div>
   );

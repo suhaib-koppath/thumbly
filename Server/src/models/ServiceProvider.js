@@ -49,7 +49,6 @@ const serviceProviderSchema = new mongoose.Schema(
 
     imageUrl: {
       type: String,
-      required: true,
       default: "",
     },
 

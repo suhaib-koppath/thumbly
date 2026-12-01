@@ -27,8 +27,11 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import AdminAuthProvider from "./components/AdminAuthProvider";
-import LocationFormPage from "./pages/admin/Form/LocationFormPage"
+import LocationFormPage from "./pages/admin/Form/LocationFormPage";
 import { StateProvider } from "./context/stateContext";
+import AdminContactInfo from "./pages/admin/AdminContactInfo";
+import AdminSuggestionsPage from "./pages/admin/AdminSuggestionsPage";
+import LoadingPage from "./pages/LoadingPage";
 export default function App() {
   return (
     <DemoAuthProvider>
@@ -36,117 +39,124 @@ export default function App() {
         <AdminDataProvider>
           <AuthProvider>
             <StateProvider>
-            <BrowserRouter>
-              <Routes>
-                <Route path="/admin/login" element={<AdminLoginPage />} />
-                <Route element={<AdminProtectedRoute />}>
-                  <Route
-                    path="/admin"
-                    element={<Navigate to="/admin/dashboard" replace />}
-                  />
-                  <Route element={<AdminLayout />}>
+              <BrowserRouter>
+                <Routes>
+                  <Route path="/admin/login" element={<AdminLoginPage />} />
+                  <Route element={<AdminProtectedRoute />}>
                     <Route
-                      path="/admin/dashboard"
-                      element={<AdminDashboardPage />}
+                      path="/admin"
+                      element={<Navigate to="/admin/dashboard" replace />}
                     />
-                    <Route
-                      path="/admin/services"
-                      element={<ServicesListPage />}
-                    />
-                    <Route path="/admin/users" element={<UsersListPage />} />
-                    <Route
-                      path="/admin/service-providers"
-                      element={<ProvidersListPage />}
-                    />
-                    <Route
-                      path="/admin/locations"
-                      element={<LocationsListPage />}
-                    />
-                    <Route
-                      path="/admin/:entity/create"
-                      element={<AdminRecordFormPage />}
-                    />
-                    <Route
-                      path="/admin/:entity/:id/edit"
-                      element={<AdminRecordFormPage />}
-                    />
-                    <Route
-                      path="/admin/services/new"
-                      element={<ServiceFormPage />}
-                    />
-                    
-                    <Route
-                      path="/admin/services/edit/:slug"
-                      element={<ServiceFormPage />}
-                    />
-                    <Route
-                      path="/admin/locations/new"
-                      element={<LocationFormPage />}
-                    />
-                    <Route
-                      path="/admin/locations/edit/:id"
-                      element={<LocationFormPage />}
-                    />
-                    <Route
-                      path="/admin/service-providers/new"
-                      element={<CreateServiceProviderPage />}
-                    />
-                    <Route
-                      path="/admin/service-providers/edit/:id"
-                      element={<CreateServiceProviderPage />}
-                    />
-                  </Route>
-                </Route>
-                <Route element={<SiteLayout />}>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/services" element={<ServicesPage />} />
-                  <Route
-                    path="/services/:slug"
-                    element={<ServiceDetailsPage />}
-                  />
-                  <Route path="/providers/:id" element={<ProviderPage />} />
-                  <Route path="/about" element={<AboutPage />} />
-                  <Route path="/contact" element={<ContactPage />} />
-                  <Route
-                    path="/auth/google/callback"
-                    element={<GoogleCallbackPage />}
-                  />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Route>
-                <Route path="/verify-otp" element={<OtpVerificationPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route
-                  path="/forgot-password"
-                  element={<ForgotPasswordPage />}
-                />
-              </Routes>
+                    <Route element={<AdminLayout />}>
+                      <Route
+                        path="/admin/dashboard"
+                        element={<AdminDashboardPage />}
+                      />
+                      <Route
+                        path="/admin/services"
+                        element={<ServicesListPage />}
+                      />
+                      <Route path="/admin/users" element={<UsersListPage />} />
+                      <Route
+                        path="/admin/service-providers"
+                        element={<ProvidersListPage />}
+                      />
+                      <Route
+                        path="/admin/locations"
+                        element={<LocationsListPage />}
+                      />
+                      <Route
+                        path="/admin/:entity/create"
+                        element={<AdminRecordFormPage />}
+                      />
+                      <Route
+                        path="/admin/:entity/:id/edit"
+                        element={<AdminRecordFormPage />}
+                      />
+                      
+                      <Route
+                        path="/admin/services/new"
+                        element={<ServiceFormPage />}
+                      />
 
-              <Toaster
-                position="top-right"
-                toastOptions={{
-                  duration: 3500,
-                  style: {
-                    borderRadius: "12px",
-                    fontSize: "13px",
-                  },
-                  success: {
+                      <Route
+                        path="/admin/services/edit/:slug"
+                        element={<ServiceFormPage />}
+                      />
+                      <Route
+                        path="/admin/locations/new"
+                        element={<LocationFormPage />}
+                      />
+                      <Route
+                        path="/admin/locations/edit/:id"
+                        element={<LocationFormPage />}
+                      />
+                      <Route
+                        path="/admin/service-providers/new"
+                        element={<CreateServiceProviderPage />}
+                      />
+                      <Route
+                        path="/admin/service-providers/edit/:id"
+                        element={<CreateServiceProviderPage />}
+                      />
+                      <Route
+                        path="/admin/contactinfo"
+                        element={<AdminContactInfo />}
+                      />
+                      <Route path="/admin/suggestions" element={<AdminSuggestionsPage />}/>
+                    </Route>
+                  </Route>
+                  <Route element={<SiteLayout />}>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/services" element={<ServicesPage />} />
+                    <Route
+                      path="/services/:slug"
+                      element={<ServiceDetailsPage />}
+                    />
+                    <Route path="/providers/:id" element={<ProviderPage />} />
+                    <Route path="/about" element={<AboutPage />} />
+                    <Route path="/contact" element={<ContactPage />} />
+                    <Route
+                      path="/auth/google/callback"
+                      element={<GoogleCallbackPage />}
+                    />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Route>
+                  <Route path="/verify-otp" element={<OtpVerificationPage />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/loading" element={<LoadingPage />} />
+                  <Route
+                    path="/forgot-password"
+                    element={<ForgotPasswordPage />}
+                  />
+                </Routes>
+
+                <Toaster
+                  position="top-right"
+                  toastOptions={{
+                    duration: 3500,
                     style: {
-                      background: "#f0fdf4",
-                      color: "#166534",
-                      border: "1px solid #bbf7d0",
+                      borderRadius: "12px",
+                      fontSize: "13px",
                     },
-                  },
-                  error: {
-                    style: {
-                      background: "#fef2f2",
-                      color: "#991b1b",
-                      border: "1px solid #fecaca",
+                    success: {
+                      style: {
+                        background: "#f0fdf4",
+                        color: "#166534",
+                        border: "1px solid #bbf7d0",
+                      },
                     },
-                  },
-                }}
-              />
-            </BrowserRouter>
+                    error: {
+                      style: {
+                        background: "#fef2f2",
+                        color: "#991b1b",
+                        border: "1px solid #fecaca",
+                      },
+                    },
+                  }}
+                />
+              </BrowserRouter>
             </StateProvider>
           </AuthProvider>
         </AdminDataProvider>

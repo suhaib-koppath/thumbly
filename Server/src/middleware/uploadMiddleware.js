@@ -98,7 +98,7 @@ function attachUploadedImage(fieldName) {
 }
 
 // Backwards-compatible middleware used by provider applications.
-async function attachImageUrl(request, response, next) {
+function attachImageUrl(request, response, next) {
   return attachUploadedImage('imageUrl')(request, response, next)
 }
 

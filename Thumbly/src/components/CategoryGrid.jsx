@@ -19,7 +19,7 @@ export default function CategoryGrid({homePageData}) {
               className="h-30 sm:h-40 w-full rounded-md"
               src={imageUrl(item?.imageUrl)}
               alt={item.title}
-              srcset=""
+              srcSet=""
             />
             <div className="py-1 px-2 flex items-end absolute top-0 left-0 h-30 sm:h-40 w-full bg-gradient-to-t from-black/50 via-black/10 to-transparent">
               {" "}

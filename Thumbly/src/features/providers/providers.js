@@ -61,6 +61,19 @@ export const getServiceProvidersByService = async ({
   return response.data;
 };
 
+
+// Retrieve providers by service ID with pagination
+export const getServiceProvidersByServiceSlug = async ({
+  serviceSlug,
+  page = 1,
+  limit = 10,
+}) => {
+  const response = await api.get(`${SERVICE_PROVIDERS}/service-slug/${serviceSlug}`, {
+    params: { page, limit },
+  });
+  return response.data;
+};
+
 // Retrieve providers by location ID with pagination
 export const getServiceProvidersByLocation = async ({
   locationId,

@@ -42,7 +42,6 @@ export const getServices= async({
  */
 export async function getServiceBySlug({
   slug,
-  providers = false,
   locations = true,
 }) {
   const response = await api.get(

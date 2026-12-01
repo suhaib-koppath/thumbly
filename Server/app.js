@@ -2,7 +2,6 @@
 const cors = require('cors')
 const express = require('express')
 const helmet = require('helmet')
-const path = require('path')
 const { errorHandler, notFound } = require('./src/middleware/errorMiddleware')
 const apiRoutes = require('./src/routes')
 
@@ -17,7 +16,6 @@ app.use(
 app.use(cors({ origin: origins }))
 app.use(express.json({ limit: '1mb' }))
 // Uploaded images are served from /uploads/<filename>.
-app.use('/uploads', express.static(path.join(__dirname, 'upload')))
 
 app.use('/api', apiRoutes)
 app.use(notFound)

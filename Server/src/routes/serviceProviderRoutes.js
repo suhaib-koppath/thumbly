@@ -37,6 +37,11 @@ router.get("/service/:serviceId", (req, res) =>
   serviceProviderController.getByService(req, res),
 );
 
+// Retrieve providers by service Slug
+router.get("/service-slug/:serviceSlug", (req, res) =>
+  serviceProviderController.getByServiceSlug(req, res),
+);
+
 // Retrieve providers by location ID
 router.get("/location/:locationId", (req, res) =>
   serviceProviderController.getByLocation(req, res),

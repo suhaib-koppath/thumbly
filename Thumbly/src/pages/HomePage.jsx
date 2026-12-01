@@ -4,15 +4,13 @@ import { Link, useNavigate } from "react-router-dom";
 import CategoryGrid from "../components/CategoryGrid";
 import ProviderCard from "../components/ProviderCard";
 import SearchPanel from "../components/SearchPanel";
-import { providers } from "../data/directory";
-import { getServices } from "../features/service/serviceApis";
 import { useStateContext } from "../context/stateContext";
-import { getTopServiceProviders } from "../features/providers/providers";
+import LoadingPage from "./LoadingPage";
 export default function HomePage() {
   const navigate = useNavigate();
 
   const { currentLocation, searchQuery,homePageData,homeDataLoading } = useStateContext();
-  
+  if(homeDataLoading) return <LoadingPage />
   return (
     <main className="min-h-screen">
       <section className="relative isolate overflow-hidden bg-primary px-5 pb-16 pt-16 lg:px-8 lg:pb-24 lg:pt-24 bg-[linear-gradient(135deg,#CF27F0_0%,#A420FF_10%,#7905FC_25%,#2701B6_48%,#16007A_75%,#0B0047_100%)]">
@@ -47,7 +45,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="relative">
-            <div className="hidden sm:block  absolute -bottom-5 -left-5 z-10 flex items-center gap-3 rounded-2xl bg-surface px-4 py-3 shadow-xl">
+            <div className="hidden sm:flex  absolute -bottom-5 -left-5 z-10 items-center gap-3 rounded-2xl bg-surface px-4 py-3 shadow-xl">
               <div className="grid h-9 w-9 place-items-center rounded-full bg-primary-light text-primary">
                 <Users size={18} />
               </div>
@@ -110,8 +108,8 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="mt-9 grid gap-5 lg:grid-cols-3">
-            {homePageData?.topProvidersData.slice(0, 4).map((provider) => (
-              <ProviderCard key={provider.id} provider={provider} />
+            {homePageData?.topProvidersData.slice(0, 3).map((provider) => (
+              <ProviderCard key={provider._id} provider={provider} />
             ))}
           </div>
         </div>

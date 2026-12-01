@@ -1,11 +1,10 @@
 // Authentication middleware validates signed sessions before any protected controller runs.
 const jwt = require("jsonwebtoken");
 const { findUserByEmail } = require("../repositories/userRepository");
+const readToken = require("../utils/readToken");
+
 // Accept only the standard bearer-token header used by the frontend API client.
-function readToken(request) {
-  const header = request.headers.authorization || "";
-  return header.startsWith("Bearer ") ? header.slice(7) : null;
-}
+
 async function requireAuth(request, response, next) {
   let payload;
   try {

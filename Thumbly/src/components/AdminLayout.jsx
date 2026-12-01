@@ -10,6 +10,7 @@ import {
   Users,
   X,
   LogOut,
+  Package2,
 } from "lucide-react";
 import { useAdminAuth } from "./AdminAuthProvider";
 import { useAdminData } from "./AdminDataProvider";
@@ -22,6 +23,11 @@ const navigation = [
     to: "/admin/service-providers",
     label: "Service providers",
     icon: CircleUserRound,
+  },
+  {
+    to:"/admin/contactinfo",
+    label:"Contact Info",
+    icon: Package2
   },
   { to: "/admin/locations", label: "Locations", icon: MapPin },
 ];

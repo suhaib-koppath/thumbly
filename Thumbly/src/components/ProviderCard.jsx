@@ -1,16 +1,15 @@
 import { Clock3, MapPin, Phone, Star } from "lucide-react";
 import { Link } from "react-router-dom";
-import imageUrl from "../utils/imageUrl";
 import normalizeList from "../utils/normalizeList";
 export default function ProviderCard({ provider }) {
   const locationsText = normalizeList(provider.locations).join(", ") || "—";
   return (
-    <article className="flex overflow-hidden rounded-3xl border border-border bg-background transition hover:-translate-y-1 hover:shadow-xl">
+    <article className=" flex overflow-hidden rounded-3xl border border-border bg-background transition hover:-translate-y-1 hover:shadow-xl">
       <div className="relative h-full sm:h-52 flex sm:block items-center p-4">
         <img
-          src={imageUrl(provider.imageUrl)}
+          src={provider.imageUrl?provider.imageUrl:'/deafultProfile.jpg'}
           alt={provider?.name}
-          className="sm:mt-0 m-2 sm:m-0 sm:min-h-40 min-h-30 w-30 sm:w-40 sm:rounded-full rounded-full object-cover"
+          className="sm:mt-0 m-2 sm:m-0 sm:min-h-40 min-h-30 w-30 sm:w-40 sm:rounded-2xl rounded-xl object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t sm:from-primary/1 from-primary/2 to-transparent" />
         <span
@@ -40,7 +39,7 @@ export default function ProviderCard({ provider }) {
           </p>
           <p className="flex items-center gap-2">
             <Clock3 size={15} className="text-muted" />
-            {provider.experience} experience
+            {provider.experience ? `${provider.experience} experience` : "fresher"} 
           </p>
         </div>
         <div className="mt-4 flex flex-wrap gap-1.5">
@@ -56,7 +55,7 @@ export default function ProviderCard({ provider }) {
         <div className="mt-5 flex gap-2">
           <a
             href={`tel:${provider?.phone}`}
-            className="w-40 sm:w-auto flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-2.5 px-6 sm:px-4 text-xs font-extrabold text-white hover:bg-primary-hover"
+            className="w-40 sm:w-auto flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-2.5 px-6 sm:px-2 text-xs font-extrabold text-white hover:bg-primary-hover"
           >
             <Phone size={14} />
             <span className="block sm:hidden">Call now</span>

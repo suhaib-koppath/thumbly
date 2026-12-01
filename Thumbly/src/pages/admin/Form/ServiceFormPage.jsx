@@ -27,6 +27,7 @@ export default function ServiceFormPage() {
   // Form state
   const [serviceFormData, setServiceFormData] = useState({
     name: "",
+    localName:"",
     isActive: true,
     description: "",
     imageFile: null,
@@ -145,6 +146,7 @@ export default function ServiceFormPage() {
       // Text / string fields
 
       formData.append("title", serviceFormData.name);
+      formData.append("title_loc", serviceFormData.localName);
       formData.append("description", serviceFormData.description);
       locationIds.forEach((id) => {
         formData.append("locations[]", id);
@@ -161,6 +163,7 @@ export default function ServiceFormPage() {
       toast.success(service?.message);
       setServiceFormData({
         name: "",
+        localName:"",
         isActive: true,
         description: "",
         imageFile: null,
@@ -228,6 +231,27 @@ export default function ServiceFormPage() {
                   setServiceFormData((prev) => ({
                     ...prev,
                     name: e.target.value,
+                  }))
+                }
+                placeholder="e.g. Electrical Work"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-300 focus:outline-none"
+              />
+            </div>
+             <div>
+              <label
+                htmlFor="service-title"
+                className="mb-1.5 block text-xs font-semibold text-slate-700"
+              >
+                Service local title
+              </label>
+              <input
+                id="service-title"
+                type="text"
+                value={serviceFormData.localName}
+                onChange={(e) =>
+                  setServiceFormData((prev) => ({
+                    ...prev,
+                    localName: e.target.value,
                   }))
                 }
                 placeholder="e.g. Electrical Work"

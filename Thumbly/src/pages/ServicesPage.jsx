@@ -1,54 +1,92 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import ProviderCard from "../components/ProviderCard";
 import SearchPanel from "../components/SearchPanel";
 import ServiceCard from "../components/ServiceCard";
 import { categories, locations, providers, services } from "../data/directory";
+import { getServices } from "../features/service/serviceApis";
+import { useStateContext } from "../context/stateContext";
 export default function ServicesPage() {
   const [params, setParams] = useSearchParams();
-  const [query, setQuery] = useState(params.get("q") || "");
-  const [location, setLocation] = useState(
-    params.get("location") || "All locations",
-  );
-  const [category, setCategory] = useState(
-    params.get("category") || "All services",
-  );
-  const [availableOnly, setAvailableOnly] = useState(false);
-  const normalizedQuery = query.trim().toLowerCase();
-  const matchingServices = useMemo(
-    () =>
-      services.filter((service) => {
-        const haystack =
-          `${service.name} ${service.category} ${service.description} ${service.keywords.join(" ")}`.toLowerCase();
-        return (
-          (!normalizedQuery || haystack.includes(normalizedQuery)) &&
-          (category === "All services" || service.category === category)
-        );
-      }),
-    [normalizedQuery, category],
-  );
-  const filtered = useMemo(
-    () =>
-      providers.filter((p) => {
-        const haystack =
-          `${p.name} ${p.specialty} ${p.category} ${p.location} ${p.tags.join(" ")} ${categories.find((c) => c.name === p.category)?.keywords.join(" ") || ""}`.toLowerCase();
-        return (
-          (!normalizedQuery || haystack.includes(normalizedQuery)) &&
-          (location === "All locations" || p.location.includes(location)) &&
-          (category === "All services" || p.category === category) &&
-          (!availableOnly || p.available)
-        );
-      }),
-    [normalizedQuery, location, category, availableOnly],
-  );
-  function search() {
-    setParams({
-      ...(query ? { q: query } : {}),
-      ...(location !== "All locations" ? { location } : {}),
-      ...(category !== "All services" ? { category } : {}),
+  // const [query, setQuery] = useState(params.get("q") || "");
+  // const [category, setCategory] = useState(
+  //   params.get("category") || "All services",
+  // );
+
+  const { currentLocation, searchQuery } = useStateContext();
+const [page, setPage] = useState(1);
+const [isLoading, setIsLoading] = useState(false);
+const [hasMore, setHasMore] = useState(true);
+const [serviceList, setServiceList] = useState({});
+
+async function fetchServices(targetPage = page, shouldReset = false) {
+  if (isLoading || (!shouldReset && !hasMore)) return;
+
+  try {
+    setIsLoading(true);
+    const data = await getServices({
+      page: targetPage,
+      limit: 20,
+      search: searchQuery,
+      locationsId: currentLocation,
     });
+
+    const pagination = data?.data?.pagination;
+    const incomingServices = Array.isArray(data?.data?.services)
+      ? data.data.services
+      : [];
+
+    setHasMore(Boolean(pagination?.hasNextPage));
+    setPage(pagination?.currentPage ?? targetPage);
+
+    setServiceList((prev) => {
+      const existingServices = shouldReset
+        ? []
+        : Array.isArray(prev?.services)
+        ? prev.services
+        : [];
+
+      const seenIds = new Set(existingServices.map((item) => item.id));
+      const uniqueIncoming = incomingServices.filter(
+        (item) => item?.id == null || !seenIds.has(item.id)
+      );
+
+      return {
+        ...(shouldReset ? {} : prev && typeof prev === "object" ? prev : {}),
+        ...(pagination ? { pagination } : {}),
+        services: [...existingServices, ...uniqueIncoming],
+      };
+    });
+  } catch (error) {
+    console.error(error?.response?.data || error.message);
+  } finally {
+    setIsLoading(false);
   }
+}
+
+useEffect(() => {
+  setPage(1);
+  setHasMore(true);
+  fetchServices(1, true);
+}, [currentLocation, searchQuery]);
+
+useEffect(() => {
+  const handleScroll = () => {
+    const scrollPercentage =
+      ((window.scrollY + window.innerHeight) /
+        document.documentElement.scrollHeight) *
+      100;
+
+    if (scrollPercentage >= 75 && !isLoading && hasMore) {
+      fetchServices(page + 1, false);
+    }
+  };
+
+  window.addEventListener("scroll", handleScroll);
+  return () => window.removeEventListener("scroll", handleScroll);
+}, [isLoading, hasMore, page, currentLocation, searchQuery]);
+
   return (
     <main className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
       <div className="mb-8">
@@ -63,13 +101,7 @@ export default function ServicesPage() {
           workers directly.
         </p>
       </div>
-      <SearchPanel
-        query={query}
-        setQuery={setQuery}
-        location={location}
-        setLocation={setLocation}
-        onSearch={search}
-      />
+      <SearchPanel />
       <section className="mt-12">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -77,10 +109,10 @@ export default function ServicesPage() {
               Services for everyday needs
             </h2>
             <p className="mt-1 text-sm text-body">
-              {matchingServices.length} services
+              {serviceList?.pagination?.totalCount} services
             </p>
           </div>
-          <select
+          {/* <select
             aria-label="Filter services by category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -90,18 +122,19 @@ export default function ServicesPage() {
             {categories.map((c) => (
               <option key={c.name}>{c.name}</option>
             ))}
-          </select>
+          </select> */}
         </div>
-        {matchingServices.length ? (
+        {serviceList?.services?.length ? (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {matchingServices.map((service) => (
+            {serviceList?.services?.map((service) => (
               <ServiceCard
                 key={service.slug}
                 service={service}
-                workerCount={
-                  providers.filter((p) => p.category === service.category)
-                    .length
-                }
+                // workerCount=
+                // {
+                //   providers.filter((p) => p.category === service.category)
+                //     .length
+                // }
               />
             ))}
           </div>
@@ -112,14 +145,13 @@ export default function ServicesPage() {
         )}
       </section>
       <section className="mt-14">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        {/* <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-display text-2xl font-extrabold text-heading">
               Local workers
             </h2>
             <p className="mt-1 text-sm text-body">
               {filtered.length} sample{" "}
-              {filtered.length === 1 ? "worker" : "workers"} · demo profiles
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -143,8 +175,8 @@ export default function ServicesPage() {
               Available
             </label>
           </div>
-        </div>
-        {filtered.length ? (
+        </div> */}
+        {/* {filtered.length ? (
           <div className="mt-6 grid gap-5 lg:grid-cols-3">
             {filtered.map((provider) => (
               <ProviderCard key={provider.id} provider={provider} />
@@ -172,7 +204,7 @@ export default function ServicesPage() {
               Clear filters
             </button>
           </div>
-        )}
+        )} */}
       </section>
     </main>
   );

@@ -1,19 +1,15 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
-// import { useDemoAuth } from "./DemoAuthProvider";
 import { useAuth } from "../context/authContext";
 
 export default function UserAvatarMenu() {
   const { user, signOutUser } = useAuth();
   const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
   if (!user) return null;
 
   function handleLogout() {
     signOutUser();
     setOpen(false);
-    navigate("/login");
   }
 
   return (

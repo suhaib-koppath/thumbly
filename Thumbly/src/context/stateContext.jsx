@@ -1,13 +1,8 @@
 import { FileTextSparkles } from "lucide-react";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { getServices } from "../features/service/serviceApis";
 import { getTopServiceProviders } from "../features/providers/providers";
-
+import contactInfoApis from "../features/contactInfo/contactInfoApis";
 
 const StateContext = createContext(null);
 
@@ -22,13 +17,16 @@ export function StateProvider({ children }) {
   const [homePageData, setHomePageData] = useState(null);
   const [homeDataLoading, setHomeDataLoading] = useState(true);
 
+  const [contactInfo, setContactInfo] = useState({});
+  const [contactInfoLoading, setContactInfoLoading] = useState(true);
+
   useEffect(() => {
     fetchSearvices();
   }, [currentLocation?._id, searchQuery]);
 
   const fetchSearvices = async () => {
     try {
-      setHomeDataLoading(true)
+      setHomeDataLoading(true);
       if (!currentLocation) return;
       const [servicesData, topProvidersData] = await Promise.all([
         getServices({
@@ -41,8 +39,6 @@ export function StateProvider({ children }) {
           locationId: currentLocation,
         }),
       ]);
-      console.log("topProvidersData = ",topProvidersData);
-      console.log("servicesData = ",servicesData);
 
       setHomePageData({
         servicesData: servicesData?.data?.services,
@@ -50,19 +46,42 @@ export function StateProvider({ children }) {
       });
     } catch (error) {
       console.error(error?.response?.data || error.message);
-    }finally{
-      setHomeDataLoading(FileTextSparkles)
+    } finally {
+      setHomeDataLoading(false);
     }
   };
 
+  useEffect(() => {
+    fetchContactInfo();
+  }, []);
+
+  const fetchContactInfo = async () => {''
+    try {
+      setContactInfoLoading(true)
+      const contactInfo = await contactInfoApis.getPrimaryContact()
+      setContactInfo(contactInfo.data)
+    } catch (error) {
+      console.error(error?.response?.data || error.message);
+    } finally {
+      setContactInfoLoading(false)
+    }
+  };
   const value = {
     currentLocation,
-    setCurrentLocation,homeDataLoading,
+    setCurrentLocation,
+    homeDataLoading,
     searchQuery,
-    setSearchQuery,homePageData, setHomePageData
-  }
+    setSearchQuery,
+    homePageData,
+    setHomePageData,
+    contactInfo,
+    setContactInfo,
+    contactInfoLoading
+  };
 
-  return <StateContext.Provider value={value}>{children}</StateContext.Provider>;
+  return (
+    <StateContext.Provider value={value}>{children}</StateContext.Provider>
+  );
 }
 
 /**

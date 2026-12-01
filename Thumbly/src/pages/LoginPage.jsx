@@ -77,7 +77,6 @@ export default function LoginPage() {
           {error}
         </p>
       )} */}
-      <div className="mt-4 rounded-xl bg-primary-light p-3 text-xs leading-5 text-primary"><p className="font-extrabold">Demo sign-in</p><p>Email: {DEMO_CREDENTIALS.email}</p><p>Password: {DEMO_CREDENTIALS.password}</p></div>
       <div className="my-5 flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-border" />
         or continue with

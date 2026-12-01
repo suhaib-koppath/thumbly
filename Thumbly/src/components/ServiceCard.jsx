@@ -9,23 +9,23 @@ export default function ServiceCard({
       <Link to={`/services/${service.slug}`} className="block">
         <div className="relative h-44 overflow-hidden">
           <img
-            src={service.image}
-            alt={service.name}
+            src={service?.imageUrl}
+            alt={service?.title}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
           <h2 className="absolute bottom-4 left-4 font-display text-xl font-extrabold text-white">
-            {service.name}
+            {service.title}
           </h2>
         </div>
         <div className="h-full p-5 flex flex-col  justify-between">
           <p className="min-h-12 text-sm leading-6 text-body">
-            {service.description}
+            {service?.description}
           </p>
           <div className="mt-4 flex items-center justify-between">
             <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
               <Users size={15} />
-              {workerCount} sample {workerCount === 1 ? "worker" : "workers"}
+              {service.providers.length} sample {service.providers.length === 1 ? "worker" : "workers"}
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-extrabold text-primary">
               View details

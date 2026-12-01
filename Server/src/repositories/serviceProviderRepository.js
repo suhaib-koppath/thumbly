@@ -1,6 +1,4 @@
 const ServiceProvider = require("../models/ServiceProvider");
-const normalizeObjectIdArray = require("../utils/normalized");
-
 class ServiceProviderRepository {
   // Create a new service provider
   async create(data) {
@@ -47,10 +45,38 @@ class ServiceProviderRepository {
   // Retrieve providers who offer a specific service
   async findByService(serviceId, { page = 1, limit = 10 } = {}) {
     const skip = (page - 1) * limit;
-
+let filter ={}
     if (serviceId) {
       validateObjectId(serviceId, "location id");
       filter.services = { $in: serviceId };
+      filter.status = "active";
+    }
+
+    const [providers, total] = await Promise.all([
+      ServiceProvider.find(filter)
+        .populate("services")
+        .populate("locations")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+
+      ServiceProvider.countDocuments(filter),
+    ]);
+
+    return {
+      providers,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+   async findByServiceSlug(slug, { page = 1, limit = 10 } = {}) {
+    const skip = (page - 1) * limit;
+let filter ={}
+
+    if (slug) {
+      filter.slug = slug;
       filter.status = "active";
     }
 

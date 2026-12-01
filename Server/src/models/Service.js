@@ -9,6 +9,11 @@ const serviceSchema = new mongoose.Schema(
       trim: true,
       lowercase: true,
     },
+    title_loc: {
+      type: String,
+      required: true,
+      trim: true,
+    },
 
     slug: {
       type: String,

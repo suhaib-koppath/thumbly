@@ -110,6 +110,30 @@ class ServiceProviderController {
       });
     }
   }
+  // Retrieve providers who offer a specific service by slug
+  async getByServiceSlug(req, res) {
+    try {
+      const { serviceSlug } = req.params;
+
+      const pagination = this.getPagination(req);
+
+      const result = await serviceProviderRepository.findByServiceSlug(
+        serviceSlug,
+        pagination,
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: "Service providers retrieved successfully",
+        ...result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
   // Retrieve providers available in a specific location
   async getByLocation(req, res) {
     try {
@@ -139,8 +163,10 @@ class ServiceProviderController {
   // Retrieve the top three providers based on experience
   async getTopProviders(req, res) {
     try {
-      const {locationId} = req.query
-      const providers = await serviceProviderRepository.findTopProviders({locationId});
+      const { locationId } = req.query;
+      const providers = await serviceProviderRepository.findTopProviders({
+        locationId,
+      });
 
       return res.status(200).json({
         success: true,
@@ -158,9 +184,11 @@ class ServiceProviderController {
   // Retrieve the ten latest service providers
   async getLatestProviders(req, res) {
     try {
-      const {locationId} = req.query
-      
-      const providers = await serviceProviderRepository.findLatestProviders({locationId});
+      const { locationId } = req.query;
+
+      const providers = await serviceProviderRepository.findLatestProviders({
+        locationId,
+      });
 
       return res.status(200).json({
         success: true,
@@ -213,16 +241,36 @@ class ServiceProviderController {
   async update(req, res) {
     try {
       const { id } = req.params;
-      console.log("req.body =" , req.body);
+      console.log("req.body =", req.body);
 
       validateObjectId(id, "Invalid service provider ID");
+      const prevService = await ServiceProvider.findById(id);
+
+      // 1. Remove provider ID from all services
+      await Service.updateMany(
+        { _id: { $in: prevService?.services } },
+        {
+          $pull: {
+            providers: prevService._id,
+          },
+        },
+      );
+
       if (req.imageUrl) {
-        const prevService = await serviceProviderRepository.getById(id);
         console.log("prevService ImageUrl =", prevService.imageUrl);
         removeUploadedFile(prevService.imageUrl);
       }
       const provider = await serviceProviderRepository.updateById(id, req.body);
 
+      // 2. Add provider ID to the newly selected services
+      await Service.updateMany(
+        { _id: { $in: req.body?.services } },
+        {
+          $addToSet: {
+            providers: id,
+          },
+        },
+      );
       if (!provider) {
         return res.status(404).json({
           success: false,
@@ -248,6 +296,7 @@ class ServiceProviderController {
       const { id } = req.params;
 
       validateObjectId(id, "Invalid service provider ID");
+
       const provider = await serviceProviderRepository.deleteById(id);
 
       if (!provider) {
@@ -256,6 +305,17 @@ class ServiceProviderController {
           message: "Service provider not found",
         });
       }
+      const prevService = await ServiceProvider.findById(id);
+
+      // 1. Remove provider ID from all services
+      await Service.updateMany(
+        { _id: { $in: prevService?.services } },
+        {
+          $pull: {
+            providers: prevService._id,
+          },
+        },
+      );
 
       return res.status(200).json({
         success: true,

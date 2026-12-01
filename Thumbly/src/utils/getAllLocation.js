@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useStateContext } from "../context/stateContext";
 import { getAllLocations } from "../features/location/location";
 
@@ -12,7 +13,6 @@ const useGetAllLocation = () => {
   const fetchLocations = async () => {
     try {
       const locations = await getAllLocations();
-      console.log(locations?.data);
       setLocations(locations?.data?.locations);
       setCurrentLocation(locations?.data[0]);
     } catch (error) {

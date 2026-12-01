@@ -16,10 +16,12 @@ export default function AuthCard({
           to="/"
           className="mb-8 sm:mb-2 inline-flex items-center gap-2 font-display text-lg font-extrabold text-primary"
         >
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-white">
+          {/* <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-white">
             T
           </span>
-          Thumbly.In
+          Thumbly.In */}
+            <img className="w-auto h-8 sm:h-10 mb-5" src="/logo/light_logo.png" alt="" srcSet="" />
+
         </Link>
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-heading">
           {title}
