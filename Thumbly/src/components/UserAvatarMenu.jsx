@@ -22,7 +22,7 @@ export default function UserAvatarMenu() {
         className="flex items-center gap-2 rounded-full outline-none ring-primary focus-visible:ring-2"
       >
         <img
-          src={"https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80"}
+          src={user.imageUrl || "/defaultProfile.jpg"}
           alt={`${user.fullName} profile`}
           className="h-10 w-10 rounded-full border-2 border-primary-light object-cover"
         />

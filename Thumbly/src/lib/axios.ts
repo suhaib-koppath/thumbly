@@ -13,7 +13,7 @@ const baseURL = rawApiUrl
 // Create configured Axios instance for backend API requests
 const api: AxiosInstance = axios.create({
   baseURL,
-  timeout: 10000,
+  timeout: 100000,
   headers: {
     // "Content-Type": "application/json",
     Accept: "application/json",

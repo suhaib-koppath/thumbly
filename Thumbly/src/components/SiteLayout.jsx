@@ -4,11 +4,15 @@ import { Menu, X } from "lucide-react";
 import SiteFooter from "./SiteFooter";
 import UserAvatarMenu from "./UserAvatarMenu";
 import { useAuth } from "../context/authContext";
+import { useStateContext } from "../context/stateContext";
+import ErrorPage from "../pages/ErrorPage";
 export default function SiteLayout() {
   const [open, setOpen] = useState(false);
+  const {isOnline} = useStateContext()
   const { user } = useAuth();
   const {pathname} = useLocation()
   useEffect(()=>{window.scrollTo(0,0)},[pathname])
+  if(!isOnline) return <ErrorPage error="Please check your internet connection" replace />
   return (
     <div className="min-h-screen overflow-x-hidden">
       <header className="fixed w-full top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
@@ -26,12 +30,12 @@ export default function SiteLayout() {
             <NavLink to="/services" className="hover:text-primary">
               Browse services
             </NavLink>
-            <NavLink to="/services" className="hover:text-primary">
+            {/* <NavLink to="/services" className="hover:text-primary">
               Find a worker
-            </NavLink>
-            <a href="/#how-it-works" className="hover:text-primary">
+            </NavLink> */}
+            <Link to="/" className="hover:text-primary">
               How it works
-            </a>
+            </Link>
             <NavLink to="/about" className="hover:text-primary">About</NavLink>
             <NavLink to="/contact" className="hover:text-primary">Contact</NavLink>
           </nav>
@@ -68,9 +72,9 @@ export default function SiteLayout() {
             <Link to="/services" onClick={() => setOpen(false)}>
               Find a worker
             </Link>
-            <a href="/#how-it-works" onClick={() => setOpen(false)}>
+            <Link to="/" onClick={() => setOpen(false)}>
               How it works
-            </a>
+            </Link>
             <Link to="/about" onClick={() => setOpen(false)}>About</Link>
             <Link to="/contact" onClick={() => setOpen(false)}>Contact</Link>
             {!user && <><Link to="/login" onClick={() => setOpen(false)}>Sign in</Link><Link to="/register" onClick={() => setOpen(false)}>Create an account</Link></>}

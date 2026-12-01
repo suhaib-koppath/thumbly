@@ -11,6 +11,10 @@ const userSchema = new mongoose.Schema({
     lowercase: true,
     trim: true,
   },
+  imageUrl:{
+    type: String,
+    trim: true,
+  },
   phone: String,
     isVerified: { type: Boolean, default: false },
   passwordHash: { type: String, required: true },
