@@ -12,7 +12,9 @@ async function requireAuth(request, response, next) {
     if (!token)
       return response.status(401).json({ error: "Authentication required." });
     payload = jwt.verify(token, process.env.JWT_SECRET);
-  } catch {
+    } catch {
+      console.log(error?.message);
+    
     // Invalid and expired tokens are authentication failures, not server errors.
     return response.status(401).json({ error: "Invalid or expired session." });
   }

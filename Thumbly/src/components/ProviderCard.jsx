@@ -1,13 +1,15 @@
 import { Clock3, MapPin, Phone, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import normalizeList from "../utils/normalizeList";
+import { useAuth } from "../context/authContext";
 export default function ProviderCard({ provider }) {
   const locationsText = normalizeList(provider.locations).join(", ") || "—";
+  const {user} = useAuth()
   return (
     <article className=" flex overflow-hidden rounded-3xl border border-border bg-background transition hover:-translate-y-1 hover:shadow-xl">
       <div className="relative h-full sm:h-52 flex sm:block items-center p-4">
         <img
-          src={provider.imageUrl?provider.imageUrl:'/deafultProfile.jpg'}
+          src={provider.imageUrl || '/defaultProfile.jpg'}
           alt={provider?.name}
           className="sm:mt-0 m-2 sm:m-0 sm:min-h-40 min-h-30 w-30 sm:w-40 sm:rounded-2xl rounded-xl object-cover"
         />
@@ -54,7 +56,7 @@ export default function ProviderCard({ provider }) {
         </div>
         <div className="mt-5 flex gap-2">
           <a
-            href={`tel:${provider?.phone}`}
+            href={`${user ? `tel:${provider?.phone}` : '/login'}`}
             className="w-40 sm:w-auto flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-2.5 px-6 sm:px-2 text-xs font-extrabold text-white hover:bg-primary-hover"
           >
             <Phone size={14} />

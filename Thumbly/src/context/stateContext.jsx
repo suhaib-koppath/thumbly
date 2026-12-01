@@ -24,6 +24,26 @@ export function StateProvider({ children }) {
     fetchSearvices();
   }, [currentLocation?._id, searchQuery]);
 
+
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== "undefined" ? navigator.onLine : true
+  );
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
+
+ 
+
   const fetchSearvices = async () => {
     try {
       setHomeDataLoading(true);
@@ -76,7 +96,8 @@ export function StateProvider({ children }) {
     setHomePageData,
     contactInfo,
     setContactInfo,
-    contactInfoLoading
+    contactInfoLoading,
+    isOnline
   };
 
   return (

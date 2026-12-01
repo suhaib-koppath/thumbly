@@ -18,20 +18,22 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [userloading, setuserLoading] = useState(true);
-  const fetchUser = useCallback(async () => {
+  const token = localStorage.getItem("token");
+  const fetchUser = async () => {
     setuserLoading(true);
     try {
       const userData = await getUserProfile();
       setUser(userData.user ?? null);
     } catch (error) {
+      console.error("Error fetching user profile:", error);
     } finally {
       setuserLoading(false);
     }
-  }, []);
+  };
 
   useEffect(() => {
     fetchUser();
-  }, [fetchUser]);
+  }, [token]);
 
   // const signUpUser = async ({
   //   fullName,

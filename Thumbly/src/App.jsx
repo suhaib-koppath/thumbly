@@ -32,11 +32,13 @@ import { StateProvider } from "./context/stateContext";
 import AdminContactInfo from "./pages/admin/AdminContactInfo";
 import AdminSuggestionsPage from "./pages/admin/AdminSuggestionsPage";
 import LoadingPage from "./pages/LoadingPage";
+import AuthSuccessPage from "./pages/AuthSuccess";
+import ErrorPage from "./pages/ErrorPage";
 export default function App() {
   return (
-    <DemoAuthProvider>
-      <AdminAuthProvider>
-        <AdminDataProvider>
+    // <DemoAuthProvider>
+    //   <AdminAuthProvider>
+    //     <AdminDataProvider>
           <AuthProvider>
             <StateProvider>
               <BrowserRouter>
@@ -73,7 +75,7 @@ export default function App() {
                         path="/admin/:entity/:id/edit"
                         element={<AdminRecordFormPage />}
                       />
-                      
+
                       <Route
                         path="/admin/services/new"
                         element={<ServiceFormPage />}
@@ -103,7 +105,11 @@ export default function App() {
                         path="/admin/contactinfo"
                         element={<AdminContactInfo />}
                       />
-                      <Route path="/admin/suggestions" element={<AdminSuggestionsPage />}/>
+
+                      <Route
+                        path="/admin/suggestions"
+                        element={<AdminSuggestionsPage />}
+                      />
                     </Route>
                   </Route>
                   <Route element={<SiteLayout />}>
@@ -130,6 +136,9 @@ export default function App() {
                     path="/forgot-password"
                     element={<ForgotPasswordPage />}
                   />
+                  <Route path="/auth/success" element={<AuthSuccessPage />} />
+                  <Route path="/error/:message" element={<ErrorPage />} />
+                  <Route path="/error" element={<ErrorPage />} />
                 </Routes>
 
                 <Toaster
@@ -159,8 +168,8 @@ export default function App() {
               </BrowserRouter>
             </StateProvider>
           </AuthProvider>
-        </AdminDataProvider>
-      </AdminAuthProvider>
-    </DemoAuthProvider>
+    //     </AdminDataProvider>
+    //   </AdminAuthProvider>
+    // </DemoAuthProvider>
   );
 }
