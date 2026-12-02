@@ -12,8 +12,8 @@ import {
   LogOut,
   Package2,
 } from "lucide-react";
-import { useAdminAuth } from "./AdminAuthProvider";
-import { useAdminData } from "./AdminDataProvider";
+import { useAuth } from "../context/authContext";
+import LoadingPage from "../pages/LoadingPage";
 
 const navigation = [
   { to: "/admin/dashboard", label: "Dashboard", icon: ChartNoAxesCombined },
@@ -35,8 +35,9 @@ const navigation = [
 export default function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const { admin, logout } = useAdminAuth();
-  const { reset } = useAdminData();
+  const { user:admin,
+      signOutUser,
+      userloading, } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const current = navigation.find(
@@ -45,9 +46,10 @@ export default function AdminLayout() {
       (item.to !== "/admin/dashboard" && location.pathname.startsWith(item.to)),
   );
   function signOut() {
-    logout();
-    navigate("/admin/login", { replace: true });
+    signOutUser();
+    // navigate("/admin/login", { replace: true });
   }
+  if(userloading) return <LoadingPage />
   const sidebar = (
     <aside className=" fixed flex min-h-screen flex-col bg-slate-950 text-slate-300">
       <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
@@ -138,13 +140,13 @@ export default function AdminLayout() {
               aria-expanded={profileOpen}
             >
               <img
-                src={admin?.image}
+                src={admin?.imageUrl || "/defaultProfile.jpg"}
                 alt="Admin profile"
                 className="h-9 w-9 rounded-full object-cover"
               />
               <span className="hidden sm:block">
                 <span className="block text-sm font-bold text-slate-800">
-                  {admin?.name || "Admin"}
+                  {admin?.fullName || "Admin"}
                 </span>
                 <span className="block text-xs text-slate-500">
                   Administrator

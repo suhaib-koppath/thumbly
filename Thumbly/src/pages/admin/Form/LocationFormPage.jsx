@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { ArrowLeft, Plus, Search } from "lucide-react";
+import { createNewLocation } from "../../../features/location/location";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 // Fix default Leaflet marker icon paths in Vite / bundlers
 delete L.Icon.Default.prototype._getIconUrl;
@@ -23,13 +26,14 @@ const DEFAULT_LNG = 76.1912;
  * manual lat/lng sync, and GeoJSON [lng, lat] payload.
  */
 export default function CreateLocationPage() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    name: "Pattambi",
-    district: "Palakkad",
-    state: "Kerala",
-    country: "India",
-    latitude: DEFAULT_LAT,
-    longitude: DEFAULT_LNG,
+    name: "",
+    district: "",
+    state: "",
+    country: "",
+    latitude: "",
+    longitude: "",
     isActive: true,
   });
 
@@ -223,11 +227,11 @@ export default function CreateLocationPage() {
 
     try {
       const payload = {
-        name: formData.name.trim(),
+        place: formData.name.trim(),
         district: formData.district.trim(),
         state: formData.state.trim() || "Kerala",
         country: formData.country.trim() || "India",
-        isActive: formData.isActive,
+        status: formData.isActive ? "active" : "inactive",
         coordinates:
           Number.isFinite(lat) && Number.isFinite(lng)
             ? {
@@ -237,13 +241,23 @@ export default function CreateLocationPage() {
             : undefined,
       };
 
-      console.log("Create location formData:", formData);
-      console.log("Create location payload:", payload);
+      // console.log("Create location formData:", formData);
+      // console.log("Create location payload:", payload);
 
-      if (onSubmitLocation) {
-        await onSubmitLocation(payload);
-      }
-    } finally {
+      
+      const data=await createNewLocation(payload);
+      toast.success(data?.message || "Location created successfully!");
+      
+    }catch (error) {
+      console.error("Error creating location:", error.response?.data || error);
+      setErrorMessage(
+        error?.response?.data?.message || "Failed to create location."
+      );
+      toast.error(
+        error?.response?.data?.message || "Failed to create location."
+      );
+    } 
+    finally {
       setSubmitting(false);
     }
   };
@@ -253,13 +267,13 @@ export default function CreateLocationPage() {
   )}, ${Number(formData.longitude).toFixed(6)}`;
 
   return (
-    <div className="min-h-screen bg-slate-50/70 px-4 py-6 text-slate-900">
+    <div className="min-h-screen bg-slate-50/70 px-0 sm:p-4 py-6 text-slate-900">
       <div className="mx-auto max-w-2xl">
         {/* Top Back Link & Heading */}
         <div className="mb-5">
           <button
             type="button"
-            onClick={() => onBack?.()}
+            onClick={() => {navigate(-1)}}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-slate-800"
           >
             <ArrowLeft className="h-3.5 w-3.5" />

@@ -1,4 +1,5 @@
 const { removeUploadedFile } = require("../middleware/uploadMiddleware");
+const ServiceProvider = require("../models/ServiceProvider");
 const serviceRepository = require("../repositories/serviceRepository");
 
 class ServiceController {
@@ -117,11 +118,15 @@ class ServiceController {
   async updateService(req, res) {
     try {
       const { id } = req.params;
+
       const prevService = await serviceRepository.getServiceById(id);
       if (req.body.imageUrl) {
         removeUploadedFile(prevService.imageUrl);
       }
-      const updatedservice = await updateServiceById(id, req.body);
+      const updatedservice = await serviceRepository.updateServiceById(
+        id,
+        req.body,
+      );
 
       if (!updatedservice) {
         return res.status(404).json({
@@ -136,6 +141,7 @@ class ServiceController {
         data: updatedservice,
       });
     } catch (error) {
+      console.error(error.message);
       return res.status(500).json({
         success: false,
         message: error.message,
@@ -154,9 +160,16 @@ class ServiceController {
           message: "Service not found",
         });
       }
+      const serviceProviders = await ServiceProvider.find({ services: id });
+      if (serviceProviders.length > 0) {
+        return res.status(400).json({
+          success: false,
+          message: `Cannot delete ${prevService?.title} because it is associated with ${serviceProviders.length} service providers.`,
+        });
+      }
       let imageRef = prevService.imageUrl;
 
-      await deleteServiceById(id);
+      await serviceRepository.deleteServiceById(id);
 
       removeUploadedFile(imageRef);
 

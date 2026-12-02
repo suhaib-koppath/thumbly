@@ -1,5 +1,4 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { useAdminAuth } from "./AdminAuthProvider";
 import { useAuth } from "../context/authContext";
 
 const ADMIN_ROLES = ["Admin", "Super Admin"];

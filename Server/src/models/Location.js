@@ -26,6 +26,7 @@ const locationSchema = new mongoose.Schema(
     },
     pincode: {
       type: String,
+        default: null,
     },
     // GeoJSON format: [longitude, latitude]
     coordinates: {
@@ -37,7 +38,7 @@ const locationSchema = new mongoose.Schema(
       coordinates: {
         type: [Number], // [lng, lat] e.g. [76.1912, 10.8058]
         // required: false,
-        default: [76.1912, 10.8058],
+        default: [null, null],
       },
     },
     status: {

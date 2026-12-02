@@ -9,16 +9,16 @@ export default function LocationsListPage({
   const navigate = useNavigate()
   const [locationData,setLocationData] = useState({})
   const [locationDataLoading,setLocationDataLoading] = useState(true)
-  const [locationStatus,setlocationStatus] = useState(true)
-  const [currentPage,setCurrentPage] = useState(1)
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searhFilter,setSearchFilter] = useState("")
+  const [statusFilter, setStatusFilter] = useState(""); // "all" | "active" | "inactive"
+  const [page, setPage] = useState(1);
   useEffect(()=>{
     fetchAllLocations()
-  },[currentPage,searchQuery])
+  },[page,searhFilter,statusFilter])
   async function fetchAllLocations(){
     try {
       setLocationDataLoading(true)
-      const data =await getAllLocations({page:currentPage,limit:5,search:searchQuery})
+      const data =await getAllLocations({page:page,limit:5,search:searhFilter,status:statusFilter})
       console.log(data?.data);
       setLocationData(data?.data)
     } catch (error) {
@@ -61,15 +61,14 @@ export default function LocationsListPage({
         },
       ]
         const [rows, setRows] = useState(initialLocations);
-  const [statusFilter, setStatusFilter] = useState("all"); // "all" | "active" | "inactive"
-  const [page, setPage] = useState(1);
+  
   const pageSize = 6;
 
   // Sync rows when parent passes updated locations array
   useEffect(() => {
    
   }, []);
-
+const [searchQuery, setSearchQuery] = useState("");
   // Reset to page 1 whenever search or status filter changes
   useEffect(() => {
     setPage(1);
@@ -119,7 +118,7 @@ export default function LocationsListPage({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/70 px-6 py-6 text-slate-900">
+    <div className="min-h-screen bg-slate-50/70 px-0 sm:px-6 py-6 text-slate-900">
       <div className="mx-auto max-w-6xl">
         {/* Page Header */}
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -134,7 +133,7 @@ export default function LocationsListPage({
 
           <button
             type="button"
-            onClick={() => {}}
+            onClick={() => {navigate("/admin/locations/new")}}
             className="inline-flex items-center gap-2 rounded-xl bg-[#0b3b36] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#092f2b] active:scale-[0.99]"
           >
             <Plus className="h-4 w-4" />
@@ -150,8 +149,8 @@ export default function LocationsListPage({
               <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                value={searhFilter}
+                onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder="Search locations..."
                 aria-label="Search locations"
                 className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-300 focus:outline-none"
@@ -159,8 +158,8 @@ export default function LocationsListPage({
             </div>
 
             <select
-              value={locationStatus}
-              onChange={(e) => setlocationStatus(e.target.value)}
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter by status"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-slate-300 focus:outline-none sm:w-36"
             >
