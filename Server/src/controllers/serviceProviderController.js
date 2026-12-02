@@ -19,7 +19,14 @@ class ServiceProviderController {
   // Create a new service provider
   async create(req, res) {
     try {
-      console.log(req.body);
+      const isExist = await ServiceProvider.findOne({ phone: req.body.phone });
+
+      if (isExist) {
+        return res.status(400).json({
+          success: false,
+          message: "Service provider already exists",
+        });
+      }
 
       const provider = await serviceProviderRepository.create(req.body);
 
@@ -297,22 +304,23 @@ class ServiceProviderController {
 
       validateObjectId(id, "Invalid service provider ID");
 
-      const provider = await serviceProviderRepository.deleteById(id);
+      const prevProvider = await ServiceProvider.findById(id);
 
-      if (!provider) {
+      if (!prevProvider) {
         return res.status(404).json({
           success: false,
           message: "Service provider not found",
         });
       }
-      const prevService = await ServiceProvider.findById(id);
+      
 
+      await serviceProviderRepository.deleteById(id);
       // 1. Remove provider ID from all services
       await Service.updateMany(
-        { _id: { $in: prevService?.services } },
+        { _id: { $in: prevProvider?.services } },
         {
           $pull: {
-            providers: prevService._id,
+            providers: prevProvider._id,
           },
         },
       );
@@ -322,6 +330,7 @@ class ServiceProviderController {
         message: "Service provider deleted successfully",
       });
     } catch (error) {
+      console.error("Error deleting service provider:", error.message);
       return res.status(500).json({
         success: false,
         message: error.message,

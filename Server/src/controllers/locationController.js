@@ -23,20 +23,21 @@ async function createNewLocation(req, res) {
       district: req.body.district,
     });
     if (isExist)
-      return res.status(201).json({
+      return res.status(403).json({
         success: false,
         message: "Location Already Existing",
         data: isExist,
       });
     const location = await createLocation(req.body);
     
-    return res.status(201).json({
+    return res.status(200).json({
       success: true,
       message: "Location Create",
       data: location,
     });
   } catch (error) {
-    return res.status(201).json({
+    console.error("Error creating new location:", error);
+    return res.status(500).json({
       success: false,
       message: "Server Error",
       error: error.message,

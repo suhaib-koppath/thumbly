@@ -64,8 +64,6 @@ export default function ServiceFormPage() {
     if(!slug) return
     try {
       const data = await getServiceBySlug({ slug });
-      console.log("slug data");
-      console.log(data);
       const locationData = data?.data?.locations?.map((location) => {
         return { locationId: location._id, locationPlace: location.place };
       });
@@ -74,8 +72,10 @@ export default function ServiceFormPage() {
         name: data?.data?.title,
         isActive: data?.data?.status == "active" ? true : false,
         description: data?.data?.description,
+        localName: data?.data?.title_loc,
         imageFile: null,
         locations: locationData,
+
       });
       setImagePreview(imageUrl(data?.data?.imageUrl));
     } catch (error) {
@@ -156,9 +156,9 @@ export default function ServiceFormPage() {
         "status",
         serviceFormData.isActive ? "active" : "inactive",
       );
-
+      
       const service = slug
-        ? await updateService(serviceFormData.id, formData)
+        ? await updateService(serviceFormData?.id, formData)
         : await createNewService(formData);
       toast.success(service?.message);
       setServiceFormData({
@@ -249,6 +249,7 @@ export default function ServiceFormPage() {
                 type="text"
                 value={serviceFormData.localName}
                 onChange={(e) =>
+                  // console.log(e.target.value)
                   setServiceFormData((prev) => ({
                     ...prev,
                     localName: e.target.value,

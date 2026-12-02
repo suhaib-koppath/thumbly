@@ -58,7 +58,7 @@ export default function ServicesListPage() {
       );
       // Update state / refetch services list here
     } catch (error) {
-      console.error("Failed to delete service:", error);
+      console.error("Failed to delete service:", error?.response?.data || error.message);
       toast.error(error?.response?.data?.message);
     }
   };
@@ -162,8 +162,8 @@ export default function ServicesListPage() {
                         <td className="px-4 py-4 text-slate-600">
                           {service?.description || "—"}
                         </td>
-                        <td className="px-4 py-4 text-slate-600">{"0"}</td>
-                        <td className="px-4 py-4 text-slate-600">{"0"}</td>
+                        <td className="px-4 py-4 text-slate-600">{service?.providers?.length || "—"}</td>
+                        <td className="px-4 py-4 text-slate-600">{service?.locations?.length || "—"}</td>
                         <td className="px-4 py-4">
                           <span
                             className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${

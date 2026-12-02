@@ -74,6 +74,7 @@ export async function updateService(id, payload) {
  * Delete an existing location record by ID (DELETE).
  */
 export async function deleteService(id) {
+  console.log(`Deleting service with ID: ${id}`);
   const response = await api.delete(`${SERVICE}/${id}`);
   return response.data;
 }

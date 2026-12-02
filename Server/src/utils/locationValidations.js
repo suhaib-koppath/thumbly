@@ -11,10 +11,10 @@ function locationValidation(payload = {}) {
     typeof safePayload.state === "string" ? safePayload.state.trim() : "";
   const country =
     typeof safePayload.country === "string" ? safePayload.country.trim() : "";
-  const pincode =
-    safePayload.pincode !== undefined && safePayload.pincode !== null
-      ? String(safePayload.pincode).trim()
-      : "";
+  // const pincode =
+  //   safePayload.pincode !== undefined && safePayload.pincode !== null
+  //     ? String(safePayload.pincode).trim()
+  //     : "";
 
   let error = null;
 
@@ -31,9 +31,6 @@ function locationValidation(payload = {}) {
       break;
     case !country:
       error = "country required";
-      break;
-    case !pincode:
-      error = "pincode required";
       break;
     default:
       error = null;

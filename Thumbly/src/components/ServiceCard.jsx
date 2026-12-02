@@ -14,9 +14,14 @@ export default function ServiceCard({
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-          <h2 className="absolute bottom-4 left-4 font-display text-xl font-extrabold text-white">
-            {service.title}
+          <div className="absolute bottom-4 left-4 ">
+          <h2 className="capitalize font-display text-xl font-extrabold text-white">
+            {service?.title}
           </h2>
+          <h2 className="capitalize bottom-4 left-4 font-display text-xl font-extrabold text-white">
+            {service?.title_loc}
+          </h2>
+          </div>
         </div>
         <div className="h-full p-5 flex flex-col  justify-between">
           <p className="min-h-12 text-sm leading-6 text-body">

@@ -18,13 +18,16 @@ export default function CategoryGrid({homePageData}) {
             <img
               className="h-30 sm:h-40 w-full rounded-md"
               src={imageUrl(item?.imageUrl)}
-              alt={item.title}
+              alt={item?.title}
               srcSet=""
             />
-            <div className="py-1 px-2 flex items-end absolute top-0 left-0 h-30 sm:h-40 w-full bg-gradient-to-t from-black/50 via-black/10 to-transparent">
+            <div className="py-1 px-2  flex flex-col justify-end absolute top-0 left-0 h-30 sm:h-40 w-full bg-gradient-to-t from-black/50 via-black/10 to-transparent">
               {" "}
-              <p className="capitalize mb-2 text-sm sm:text-lg sm:text-md font-extrabold leading-5 text-white">
+              <p className="capitalize mb-1 text-xs sm:text-lg sm:text-md font-extrabold leading-5 text-white">
                 {item?.title}
+              </p>
+              <p className="capitalize mb-2 text-sm sm:text-lg sm:text-md font-extrabold leading-5 text-white">
+                {item?.title_loc}
               </p>
             </div>
           </div>

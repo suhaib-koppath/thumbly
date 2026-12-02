@@ -38,7 +38,7 @@ export default function App() {
   return (
     // <DemoAuthProvider>
     //   <AdminAuthProvider>
-    //     <AdminDataProvider>
+        <AdminDataProvider>
           <AuthProvider>
             <StateProvider>
               <BrowserRouter>
@@ -64,10 +64,6 @@ export default function App() {
                         element={<ProvidersListPage />}
                       />
                       <Route
-                        path="/admin/locations"
-                        element={<LocationsListPage />}
-                      />
-                      <Route
                         path="/admin/:entity/create"
                         element={<AdminRecordFormPage />}
                       />
@@ -84,6 +80,10 @@ export default function App() {
                       <Route
                         path="/admin/services/edit/:slug"
                         element={<ServiceFormPage />}
+                      />
+                      <Route
+                        path="/admin/locations"
+                        element={<LocationsListPage />}
                       />
                       <Route
                         path="/admin/locations/new"
@@ -168,7 +168,7 @@ export default function App() {
               </BrowserRouter>
             </StateProvider>
           </AuthProvider>
-    //     </AdminDataProvider>
+         </AdminDataProvider>
     //   </AdminAuthProvider>
     // </DemoAuthProvider>
   );
