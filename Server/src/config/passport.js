@@ -24,9 +24,16 @@ googlePassport.use(
           user = await User.create({
             fullName: profile.displayName,
             email,
+            isVerified: true,
             imageUrl: profile.photos?.[0]?.value,
             passwordHash: randomHex, // No password for-authenticated users
           });
+        } else {
+          // Update existing user record
+          user.fullName = profile.displayName;
+          user.isVerified = true;
+          user.imageUrl = profile.photos?.[0]?.value;
+          await user.save();
         }
 
         return done(null, user);

@@ -87,17 +87,27 @@ export default function ServiceDetailsPage() {
               Contact for price
             </p>
           </div>
-          <img
-            src={detailData?.srevice.imageUrl}
-            alt={detailData?.srevice.title}
-            className="hidden sm:block h-64 w-full object-cover md:h-full md:min-h-96"
-          />
+          <div className="relative h-60 sm:h-auto p-5">
+            <img
+              src={detailData?.srevice.imageUrl}
+              alt={detailData?.srevice.title}
+              className=" rounded-2xl w-full object-cover  sm:max-h-90 sm:min-h-0"
+            />
+          </div>
         </section>
         <section className="mt-5 sm:mt-12">
+          
           <div className="mb-6">
             <p className="text-xs font-extrabold uppercase tracking-[.18em] text-accent">
               Get in touch directly
-            </p>
+            </p><div className="relative h-60 sm:h-auto mt-3">
+            <img
+              src={detailData?.srevice.imageUrl}
+              alt={detailData?.srevice.title}
+              className="block sm:hidden rounded-xl w-full object-cover h-full sm:max-h-50 sm:min-h-0"
+            />
+          </div>
+
             <h2 className="mt-2 capitalize font-display text-2xl font-extrabold text-heading">
               Available workers for {detailData?.srevice.title}
             </h2>

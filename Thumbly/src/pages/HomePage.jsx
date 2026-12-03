@@ -9,8 +9,9 @@ import LoadingPage from "./LoadingPage";
 export default function HomePage() {
   const navigate = useNavigate();
 
-  const { currentLocation, searchQuery,homePageData,homeDataLoading } = useStateContext();
-  if(homeDataLoading) return <LoadingPage />
+  const { currentLocation, searchQuery, homePageData, homeDataLoading } =
+    useStateContext();
+  if (homeDataLoading) return <LoadingPage />;
   return (
     <main className="min-h-screen">
       <section className="relative isolate overflow-hidden bg-primary px-5 pb-16 pt-16 lg:px-8 lg:pb-24 lg:pt-24 bg-[linear-gradient(135deg,#CF27F0_0%,#A420FF_10%,#7905FC_25%,#2701B6_48%,#16007A_75%,#0B0047_100%)]">
@@ -84,7 +85,13 @@ export default function HomePage() {
             What can we help with?
           </h2>
         </div>
-        <CategoryGrid homePageData={homePageData?.servicesData} />
+        {homePageData.servicesData.length ? (
+          <CategoryGrid homePageData={homePageData?.servicesData} />
+        ) : (
+          <div className="mt-5 text-sm text-muted">
+            No services found in your area. Please check back later.
+          </div>
+        )}
       </section>
       <section className="bg-surface px-5 py-20 lg:px-8">
         <div className="mx-auto max-w-7xl">
@@ -107,11 +114,17 @@ export default function HomePage() {
               See all workers <ArrowRight size={16} />
             </Link>
           </div>
-          <div className="mt-9 grid gap-5 lg:grid-cols-3">
-            {homePageData?.topProvidersData.slice(0, 3).map((provider) => (
-              <ProviderCard key={provider._id} provider={provider} />
-            ))}
-          </div>
+          {homePageData?.length === 0 ? (
+            <div className="mt-5 text-sm text-muted">
+              No service providers found in your area. Please check back later.
+            </div>
+          ) : (
+            <div className="mt-9 grid gap-5 lg:grid-cols-3">
+              {homePageData?.topProvidersData.slice(0, 3).map((provider) => (
+                <ProviderCard key={provider._id} provider={provider} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
       {/* <section

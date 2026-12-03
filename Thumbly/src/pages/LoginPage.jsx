@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../components/AuthCard";
 import GoogleAuthButton from "../components/GoogleAuthButton";
-import { DEMO_CREDENTIALS } from "../data/demoAuth";
 import { loginUser } from "../features/auth/authApis";
 import { useAuth } from "../context/authContext";
 import toast from "react-hot-toast";
@@ -33,6 +32,14 @@ export default function LoginPage() {
       footerLink="/register"
       footerLabel="Create an account"
     >
+      
+      <GoogleAuthButton />
+      
+      <div className="my-5 flex items-center gap-3 text-xs text-muted">
+        <span className="h-px flex-1 bg-border" />
+        or continue with
+        <span className="h-px flex-1 bg-border" />
+      </div>
       <form onSubmit={submit} className="space-y-2">
         <label className="block text-sm font-semibold text-heading">
           Email address
@@ -77,12 +84,6 @@ export default function LoginPage() {
           {error}
         </p>
       )} */}
-      <div className="my-5 flex items-center gap-3 text-xs text-muted">
-        <span className="h-px flex-1 bg-border" />
-        or continue with
-        <span className="h-px flex-1 bg-border" />
-      </div>
-      <GoogleAuthButton />
     </AuthCard>
   );
 }

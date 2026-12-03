@@ -23,7 +23,7 @@ export default function CategoryGrid({homePageData}) {
             />
             <div className="py-1 px-2  flex flex-col justify-end absolute top-0 left-0 h-30 sm:h-40 w-full bg-gradient-to-t from-black/50 via-black/10 to-transparent">
               {" "}
-              <p className="capitalize mb-1 text-xs sm:text-lg sm:text-md font-extrabold leading-5 text-white">
+              <p className="capitalize mb-0.5 text-sm sm:text-lg sm:text-md font-extrabold leading-5 text-white">
                 {item?.title}
               </p>
               <p className="capitalize mb-2 text-sm sm:text-lg sm:text-md font-extrabold leading-5 text-white">
@@ -35,10 +35,10 @@ export default function CategoryGrid({homePageData}) {
           <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between">
             <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
               <Users size={15} />
-              {/* {workerCount} sample {workerCount === 1 ? "worker" : "workers"} */}
-              workers
+              {item.providers.length} sample {item.providers.length === 1 ? "worker" : "workers"}
+              {/* workers */}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-primary">
+            <span className="hidden sm:inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-primary">
               View details
               <ArrowRight size={15} />
             </span>

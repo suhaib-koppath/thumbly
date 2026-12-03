@@ -13,6 +13,7 @@ router.post(
   serviceController.createService,
 );
 router.get("/", serviceController.getServices);
+router.post("/seed/:locationName", serviceController.seedServices);
 router.get("/:id", serviceController.getSingleServiceById);
 router.get("/slug/:slug", serviceController.getSingleServiceBySlug);
 router.put(

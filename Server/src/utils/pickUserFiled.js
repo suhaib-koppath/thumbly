@@ -12,6 +12,7 @@ function pickUserFields(user) {
   return {
     _id: source._id,
     fullName: source.fullName,
+    imageUrl: source.imageUrl,
     email: source.email,
     phone: source.phone,
     role: source.role,
