@@ -45,14 +45,12 @@ const serviceSchema = new mongoose.Schema(
         ref: "ServiceProvider",
       },
     ],
-
     imageUrl: {
       type: String,
       required: true,
       default: "",
     },
-
-    imageKey: {
+    image_network_url: {
       type: String,
       default: "",
     },

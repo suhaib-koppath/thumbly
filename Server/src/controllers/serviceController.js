@@ -1,6 +1,8 @@
 const { removeUploadedFile } = require("../middleware/uploadMiddleware");
 const ServiceProvider = require("../models/ServiceProvider");
+const { findlocationByfilter } = require("../repositories/locationRepository");
 const serviceRepository = require("../repositories/serviceRepository");
+const { slugify } = require("../utils/slugify");
 
 class ServiceController {
   constructor() {
@@ -12,12 +14,97 @@ class ServiceController {
     this.deleteService = this.deleteService.bind(this);
   }
 
+  async seedServices(req, res) {
+    try {
+      const { locationName } = req.params;
+
+      const location = await findlocationByfilter({place:locationName});
+      if(!location){
+        return res.status(404).json({
+          success: false,
+          message: `Location with name "${locationName}" not found.`,
+        });
+      }
+      let services = req.body.services;
+
+      if (!Array.isArray(services) || services.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "A non-empty services array is required.",
+        });
+      }
+      
+      services = services.map((service) => {
+        return {
+          slug:slugify(service.title),
+          imageUrl:service?.image_network_url,
+          ...service,
+          locations: [location._id], // Associate with the found location
+        }
+      })
+
+      const savedServices =
+        await serviceRepository.createbulkServices(services,location._id);
+
+      return res.status(201).json({
+        success: true,
+        message: `All ${savedServices.length} services saved successfully.`,
+        savedCount: savedServices.length,
+        failedCount: 0,
+        failedItems: [],
+        data: savedServices,
+      });
+    } catch (error) {
+      // Handle duplicate key errors and other write errors
+      if (error.name === "MongoBulkWriteError" || error.writeErrors) {
+        const writeErrors = Array.isArray(error.writeErrors)
+          ? error.writeErrors
+          : error.writeErrors
+            ? [error.writeErrors]
+            : [];
+
+        const failedItems = writeErrors.map((err) => {
+          const idx = err.index;
+          const item = req.body.services[idx] || {};
+          return {
+            index: idx,
+            title: item.title || null,
+            id: item.slug || null,
+            reason: err.errmsg || err.message,
+          };
+        });
+
+        const savedDocs =
+          error.insertedDocs ||
+          (error.result && error.result.insertedDocs) ||
+          [];
+
+        return res.status(207).json({
+          success: false,
+          message: `${savedDocs.length} saved, ${failedItems.length} failed.`,
+          savedCount: savedDocs.length,
+          failedCount: failedItems.length,
+          failedItems,
+          data: savedDocs,
+        });
+      }
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to save services to MongoDB.",
+        error: error.message,
+      });
+    }
+  }
   // Create Service
   async createService(req, res) {
     try {
       console.log(req.body);
 
-      const service = await serviceRepository.createNewService(req.body);
+      const service = await serviceRepository.createNewService({
+        imageUrl: req.body.imageUrl || req.body.image_network_url,
+        ...req.body
+      });
       return res.status(201).json({
         success: true,
         message: "Service created successfully",
@@ -125,7 +212,10 @@ class ServiceController {
       }
       const updatedservice = await serviceRepository.updateServiceById(
         id,
-        req.body,
+        {
+          imageUrl: req.body.imageUrl || req.body.image_network_url || prevService.imageUrl,
+          ...req.body
+        },
       );
 
       if (!updatedservice) {

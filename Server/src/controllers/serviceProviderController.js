@@ -29,6 +29,15 @@ class ServiceProviderController {
       }
 
       const provider = await serviceProviderRepository.create(req.body);
+      //  Add provider ID to the newly selected services
+      await Service.updateMany(
+        { _id: { $in: req.body?.services } },
+        {
+          $addToSet: {
+            providers: id,
+          },
+        },
+      );
 
       return res.status(201).json({
         success: true,
@@ -312,7 +321,6 @@ class ServiceProviderController {
           message: "Service provider not found",
         });
       }
-      
 
       await serviceProviderRepository.deleteById(id);
       // 1. Remove provider ID from all services

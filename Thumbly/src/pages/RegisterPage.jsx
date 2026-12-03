@@ -24,7 +24,6 @@ export default function RegisterPage() {
 
     try {
       // await registerUser({ fullName, email, password });
-      console.log(fullName , email , password);
 
     if (!fullName || !email || !password) {
        toast.error("Please fill in all required fields.");
@@ -32,7 +31,6 @@ export default function RegisterPage() {
     }
       
       const data = await registerUser({ fullName, email, password});
-      console.log(data);
       const message = data?.message || "" 
       toast.success(message);
       navigate(`/verify-otp?email=${encodeURIComponent(email)}&purpose=register`);
@@ -55,11 +53,19 @@ export default function RegisterPage() {
   return (
     <AuthCard
       title="Create your account"
-      description="Join Nishin Local to connect with the local services you need."
+      description="Join Thambly.In to connect with the local services you need."
       footerText="Already have an account?"
       footerLink="/login"
       footerLabel="Sign in"
     >
+      
+      <GoogleAuthButton />
+      
+      <div className="my-5 flex items-center gap-3 text-xs text-muted">
+        <span className="h-px flex-1 bg-border" />
+        or sign up with
+        <span className="h-px flex-1 bg-border" />
+      </div>
       <form onSubmit={submit} className="space-y-4">
         <label className="block text-sm font-semibold text-heading">
           Full name
@@ -115,12 +121,6 @@ export default function RegisterPage() {
           {loading?"Creating..":"Create account"}
         </button>
       </form>
-      <div className="my-5 flex items-center gap-3 text-xs text-muted">
-        <span className="h-px flex-1 bg-border" />
-        or sign up with
-        <span className="h-px flex-1 bg-border" />
-      </div>
-      <GoogleAuthButton />
     </AuthCard>
   );
 }

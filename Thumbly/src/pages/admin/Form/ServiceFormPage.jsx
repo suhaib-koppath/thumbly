@@ -27,10 +27,11 @@ export default function ServiceFormPage() {
   // Form state
   const [serviceFormData, setServiceFormData] = useState({
     name: "",
-    localName:"",
+    localName: "",
     isActive: true,
     description: "",
     imageFile: null,
+    image_network_url: "",
     locations: [],
   });
 
@@ -39,12 +40,12 @@ export default function ServiceFormPage() {
   useEffect(() => {
     fetchlocations();
   }, [searchlocation]);
-  
+
   async function fetchlocations() {
     try {
-      const data = await getAllLocations({search:searchlocation});
+      const data = await getAllLocations({ search: searchlocation });
       console.log(data?.data.locations);
-      
+
       setLocations(data?.data?.locations);
     } catch (error) {
       console.log(error?.response);
@@ -61,13 +62,14 @@ export default function ServiceFormPage() {
   }, [slug]);
 
   async function fetchService() {
-    if(!slug) return
+    if (!slug) return;
     try {
       const data = await getServiceBySlug({ slug });
       const locationData = data?.data?.locations?.map((location) => {
         return { locationId: location._id, locationPlace: location.place };
       });
       setServiceFormData({
+        image_network_url: data?.data?.imageUrl,
         id: data?.data?._id,
         name: data?.data?.title,
         isActive: data?.data?.status == "active" ? true : false,
@@ -75,7 +77,6 @@ export default function ServiceFormPage() {
         localName: data?.data?.title_loc,
         imageFile: null,
         locations: locationData,
-
       });
       setImagePreview(imageUrl(data?.data?.imageUrl));
     } catch (error) {
@@ -152,22 +153,24 @@ export default function ServiceFormPage() {
         formData.append("locations[]", id);
       });
       formData.append("imageFile", serviceFormData.imageFile);
+      formData.append("image_network_url", serviceFormData.image_network_url);
       formData.append(
         "status",
         serviceFormData.isActive ? "active" : "inactive",
       );
-      
+
       const service = slug
         ? await updateService(serviceFormData?.id, formData)
         : await createNewService(formData);
       toast.success(service?.message);
       setServiceFormData({
         name: "",
-        localName:"",
+        localName: "",
         isActive: true,
         description: "",
         imageFile: null,
         locations: [],
+        image_network_url: "",
       });
       setImagePreview(null);
     } catch (error) {
@@ -237,7 +240,7 @@ export default function ServiceFormPage() {
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-300 focus:outline-none"
               />
             </div>
-             <div>
+            <div>
               <label
                 htmlFor="service-title"
                 className="mb-1.5 block text-xs font-semibold text-slate-700"
@@ -346,7 +349,22 @@ export default function ServiceFormPage() {
                   </button>
                 </div>
               </div>
-
+              <div>
+                <input
+                  id="image_network_url"
+                  type="text"
+                  value={serviceFormData.image_network_url}
+                  onChange={(e) => {
+                    setServiceFormData((prev) => ({
+                      ...prev,
+                      image_network_url: e.target.value,
+                    }));
+                    setImagePreview(e.target.value);
+                  }}
+                  placeholder="e.g. https://example.com/service-image.jpg"
+                  className="mt-4 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-300 focus:outline-none"
+                />
+              </div>
               <p className="mt-3 text-[11px] text-slate-400">
                 JPG, PNG, WebP or GIF · up to 5 MB
               </p>

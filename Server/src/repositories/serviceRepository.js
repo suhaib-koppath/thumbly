@@ -7,6 +7,12 @@ class ServiceRepository {
     return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 
+  async createbulkServices(services,locationId) {
+    return await Service.insertMany(services, {
+      ordered: false,
+    });
+  }
+
   async createNewService(payload) {
     return await Service.create({
       slug: slugify(payload.title),
@@ -111,11 +117,7 @@ class ServiceRepository {
     return await query;
   }
 
-  async updateServiceById(
-    id,
-    payload = {},
-    { populateRelations = true } = {},
-  ) {
+  async updateServiceById(id, payload = {}, { populateRelations = true } = {}) {
     // Validate MongoDB ObjectId before executing the update query
     validateObjectId(id, "Service ID");
 

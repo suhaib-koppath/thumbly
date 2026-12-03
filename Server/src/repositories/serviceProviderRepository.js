@@ -1,3 +1,4 @@
+const Service = require("../models/Service");
 const ServiceProvider = require("../models/ServiceProvider");
 class ServiceProviderRepository {
   // Create a new service provider
@@ -45,7 +46,7 @@ class ServiceProviderRepository {
   // Retrieve providers who offer a specific service
   async findByService(serviceId, { page = 1, limit = 10 } = {}) {
     const skip = (page - 1) * limit;
-let filter ={}
+    let filter = {};
     if (serviceId) {
       validateObjectId(serviceId, "location id");
       filter.services = { $in: serviceId };
@@ -71,12 +72,13 @@ let filter ={}
       totalPages: Math.ceil(total / limit),
     };
   }
-   async findByServiceSlug(slug, { page = 1, limit = 10 } = {}) {
+  async findByServiceSlug(slug, { page = 1, limit = 10 } = {}) {
     const skip = (page - 1) * limit;
-let filter ={}
+    let filter = {};
 
+    const service = await Service.findOne({ slug });
     if (slug) {
-      filter.slug = slug;
+      filter.services =  { $in: service._id } ;
       filter.status = "active";
     }
 
@@ -132,9 +134,8 @@ let filter ={}
 
   // Retrieve the top 4 providers based on experience
   async findTopProviders({ locationId }) {
-    let filter ={}
+    let filter = {};
     if (locationId) {
-      
       validateObjectId(locationId, "location id");
       filter.locations = { $in: locationId };
       filter.status = "active";

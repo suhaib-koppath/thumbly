@@ -164,7 +164,7 @@ export default function OtpVerificationPage() {
           </button>
         </div>
       )}
-      {verified && purpose !== "reset" && (
+      {/* {verified && purpose !== "reset" && (
         <div
           role="status"
           className="mt-4 rounded-xl bg-primary-light p-4 text-sm leading-6 text-primary"
@@ -181,7 +181,7 @@ export default function OtpVerificationPage() {
             Continue to sign in
           </Link>
         </div>
-      )}
+      )} */}
     </AuthCard>
   );
 }

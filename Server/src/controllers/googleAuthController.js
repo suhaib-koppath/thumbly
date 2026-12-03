@@ -13,13 +13,11 @@ class GoogleAuthController {
 
   // Handle Google callback, issue JWT, and redirect back to frontend
   handleGoogleCallback(req, res, next) {
-    console.log("GOOGLE CALLBACK");
     const BASEURL = process.env.FRONTEND_URL;
     googlePassport.authenticate(
       "google",
       { session: false, failureRedirect: `${BASEURL}/error/auth_failed` },
       (err, user) => {
-        console.log(err);
 
         if (err || !user) {
           return res.redirect(`${BASEURL}/error/auth_failed`);
