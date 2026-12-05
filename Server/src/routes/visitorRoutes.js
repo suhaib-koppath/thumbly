@@ -1,14 +1,11 @@
 const express = require("express");
 const visitorController = require("../controllers/visitorController");
 const { requireAuth, requireAdmin } = require("../middleware/authMiddleware");
-
+const checkUserStatus = require("../middleware/checkUserStatus");
 const router = express.Router();
 
 // Track visit (no login required)
-router.post("/visit", visitorController.trackVisit);
-
-// Track login event
-router.post("/login", visitorController.trackLogin);
+router.post("/visit",checkUserStatus ,visitorController.trackVisit);
 
 // Graphical representation coordinates (time-series or category)
 router.get(

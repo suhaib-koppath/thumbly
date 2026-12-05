@@ -22,7 +22,7 @@ const useGetAllLocation = () => {
         const locationList = res?.data?.locations ?? [];
 
         // Set default currentLocation if not already selected
-        if (!currentLocation?._id) {
+        if (!currentLocation) {
           const defaultLoc = locationList[0]?._id;
           // console.log(defaultLoc);
           if (defaultLoc) {

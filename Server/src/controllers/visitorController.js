@@ -4,7 +4,6 @@ const visitorRepository = require("../repositories/visitorRepository");
 class VisitorController {
   constructor() {
     this.trackVisit = this.trackVisit.bind(this);
-    this.trackLogin = this.trackLogin.bind(this);
     this.getAllLogs = this.getAllLogs.bind(this);
     this.getLogById = this.getLogById.bind(this);
     this.getGraphData = this.getGraphData.bind(this);
@@ -99,16 +98,17 @@ class VisitorController {
   // POST /api/visitors/visit (No login required)
   async trackVisit(req, res) {
     try {
+      const { isLoggedIn, userId } = req.authStatus || {};
       const metadata = this.extractMetadata(req);
       const record = await visitorRepository.createLog({
         ...metadata,
-        userId: req.user?._id || req.body?.userId || null,
-        eventType: "visit",
+        userId: userId || null,
+        eventType: isLoggedIn?"login":"visit",
       });
 
       return res.status(201).json({
         success: true,
-        message: "Visit recorded successfully",
+        message: isLoggedIn?"Login session recorded successfully":"Visit recorded successfully",
         data: record,
       });
     } catch (error) {
@@ -119,28 +119,6 @@ class VisitorController {
     }
   }
 
-  // POST /api/visitors/login (Call when user logs in)
-  async trackLogin(req, res) {
-    try {
-      const metadata = this.extractMetadata(req);
-      const record = await visitorRepository.createLog({
-        ...metadata,
-        userId: req.user?._id || req.body?.userId || null,
-        eventType: "login",
-      });
-
-      return res.status(201).json({
-        success: true,
-        message: "Login session recorded successfully",
-        data: record,
-      });
-    } catch (error) {
-      return res.status(500).json({
-        success: false,
-        message: error.message,
-      });
-    }
-  }
 
   // GET /api/visitors
   async getAllLogs(req, res) {
