@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
     "@vitejs/plugin-react": "latest",
     "axios": "^1.21.1",
     "jsonwebtoken": "^9.0.3",

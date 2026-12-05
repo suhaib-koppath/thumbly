@@ -11,7 +11,7 @@ export default function HomePage() {
 
   const { currentLocation, searchQuery, homePageData, homeDataLoading } =
     useStateContext();
-  if (homeDataLoading) return <LoadingPage />;
+  // if (homeDataLoading) return <LoadingPage />;
   return (
     <main className="min-h-screen">
       <section className="relative isolate overflow-hidden bg-primary px-5 pb-16 pt-16 lg:px-8 lg:pb-24 lg:pt-24 bg-[linear-gradient(135deg,#CF27F0_0%,#A420FF_10%,#7905FC_25%,#2701B6_48%,#16007A_75%,#0B0047_100%)]">
@@ -85,7 +85,7 @@ export default function HomePage() {
             What can we help with?
           </h2>
         </div>
-        {homePageData.servicesData.length ? (
+        {homePageData?.servicesData?.length ? (
           <CategoryGrid homePageData={homePageData?.servicesData} />
         ) : (
           <div className="mt-5 text-sm text-muted">

@@ -3,7 +3,7 @@ export default function SiteFooter() {
   return (
     <footer className="border-t border-border bg-surface px-5 py-8 lg:px-8">
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 text-sm text-muted sm:flex-row">
-        <p>© 2026 nishin.local · Helping neighbours get things done.</p>
+        <p>© 2026 thumbly.in · Helping neighbours get things done.</p>
         <nav aria-label="Footer" className="flex flex-wrap sm:gap-5 gap-4">
           <Link to="/services" className="hover:text-primary">
             Services

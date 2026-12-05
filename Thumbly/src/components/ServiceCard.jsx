@@ -9,7 +9,7 @@ export default function ServiceCard({
       <Link to={`/services/${service.slug}`} className="block">
         <div className="relative h-44 overflow-hidden">
           <img
-            src={service?.imageUrl}
+            src={service?.imageUrl || "/defaultService.jpg"}
             alt={service?.title}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />
@@ -30,7 +30,7 @@ export default function ServiceCard({
           <div className="mt-4 flex items-center justify-between">
             <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
               <Users size={15} />
-              {service.providers.length} sample {service.providers.length === 1 ? "worker" : "workers"}
+              {service.providers.length} {service.providers.length === 1 ? "worker" : "workers"}
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-extrabold text-primary">
               View details

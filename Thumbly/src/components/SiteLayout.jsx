@@ -6,13 +6,18 @@ import UserAvatarMenu from "./UserAvatarMenu";
 import { useAuth } from "../context/authContext";
 import { useStateContext } from "../context/stateContext";
 import ErrorPage from "../pages/ErrorPage";
+import { useLocationContext } from "../context/locationContext";
+import LocationGatePage from "../pages/LocationGatePage";
 export default function SiteLayout() {
   const [open, setOpen] = useState(false);
   const {isOnline} = useStateContext()
   const { user } = useAuth();
   const {pathname} = useLocation()
+  const { activeLocation } = useLocationContext();
   useEffect(()=>{window.scrollTo(0,0)},[pathname])
+
   if(!isOnline) return <ErrorPage error="Please check your internet connection" replace />
+  if (!activeLocation) return <LocationGatePage />;
   return (
     <div className="min-h-screen overflow-x-hidden">
       <header className="fixed w-full top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
