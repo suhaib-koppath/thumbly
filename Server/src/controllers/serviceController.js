@@ -126,7 +126,7 @@ class ServiceController {
     try {
       const {
         page = 1,
-        limit = 1,
+        limit = 8,
         search = "",
         locationId = "",
         status = "",

@@ -9,7 +9,7 @@ export const getServices= async({
   page = 1,
   limit = 5,
   search = "",
-  locationsId = "",
+  locationId = "",
   status = "",
 }) => {
   const trimmedSearch = search.trim();
@@ -19,7 +19,7 @@ export const getServices= async({
   const params= {
     page,
     limit,
-    locationsId,
+    locationId,
   };
 
   if (trimmedSearch) {

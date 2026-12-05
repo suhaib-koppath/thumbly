@@ -14,9 +14,11 @@ function escapeRegex(value = "") {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+
+
 const allLocation = async (
-  { search = "", page = 1, limit = 10 } = {},
-  filter = {},
+  { search = "", page = 1, limit = 10, lat, lng } = {},
+  filter = {}
 ) => {
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 10));
@@ -29,31 +31,93 @@ const allLocation = async (
     const regex = new RegExp(escapeRegex(trimmedSearch), "i");
     queryFilter.$or = [
       { place: regex },
-      // { address: regex },
-      // { city: regex },
+      { district: regex },
+      { state: regex },
     ];
   }
 
-  const [locations, totalCount] = await Promise.all([
+  const parsedLat =
+    lat !== undefined && lat !== null && lat !== "" ? Number(lat) : null;
+  const parsedLng =
+    lng !== undefined && lng !== null && lng !== "" ? Number(lng) : null;
+
+  const hasValidCoords =
+    parsedLat !== null &&
+    parsedLng !== null &&
+    !Number.isNaN(parsedLat) &&
+    !Number.isNaN(parsedLng) &&
+    parsedLat >= -90 &&
+    parsedLat <= 90 &&
+    parsedLng >= -180 &&
+    parsedLng <= 180;
+
+  // Nearest-first order when lat & lng are provided
+  if (hasValidCoords) {
+    const geoNearQuery = {
+      ...queryFilter,
+      "coordinates.coordinates.0": { $ne: null },
+      "coordinates.coordinates.1": { $ne: null },
+    };
+
+    const pipeline = [
+      {
+        $geoNear: {
+          near: {
+            type: "Point",
+            coordinates: [parsedLng, parsedLat], // GeoJSON order: [lng, lat]
+          },
+          distanceField: "distanceMeters",
+          spherical: true,
+          query: geoNearQuery,
+        },
+      },
+      {
+        $addFields: {
+          distanceKm: {
+            $round: [{ $divide: ["$distanceMeters", 1000] }, 2],
+          },
+        },
+      },
+      {
+        $facet: {
+          items: [{ $skip: skip }, { $limit: limitNum }],
+          totalCount: [{ $count: "count" }],
+        },
+      },
+    ];
+
+    const [result] = await Location.aggregate(pipeline);
+    const items = result?.items || [];
+    const total = result?.totalCount?.[0]?.count || 0;
+
+    return {
+      locations:items,
+      pagination: {
+        page: pageNum,
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum),
+      },
+    };
+  }
+
+  // Fallback when lat/lng is not sent
+  const [items, total] = await Promise.all([
     Location.find(queryFilter)
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limitNum)
-      .exec(),
+      .lean(),
     Location.countDocuments(queryFilter),
   ]);
 
-  const totalPages = Math.ceil(totalCount / limitNum) || 0;
-
   return {
-    locations,
+    locations:items,
     pagination: {
-      totalCount,
-      totalPages,
-      currentPage: pageNum,
+      page: pageNum,
       limit: limitNum,
-      hasNextPage: pageNum < totalPages,
-      hasPrevPage: pageNum > 1,
+      total,
+      totalPages: Math.ceil(total / limitNum),
     },
   };
 };

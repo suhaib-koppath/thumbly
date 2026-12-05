@@ -1,8 +1,4 @@
 import { MapPin, Search } from "lucide-react";
-import { locations } from "../data/directory";
-import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
-import { getAllLocations } from "../features/location/location";
 import useGetAllLocation from "../utils/getAllLocation";
 import { useStateContext } from "../context/stateContext";
 
@@ -39,12 +35,14 @@ export default function SearchPanel({
           className="w-full bg-transparent text-sm text-heading outline-none"
         >
           {locations?.map((location) => (
-            <option key={location._id}>{location?.place}</option>
+            <option key={location._id} value={location._id}>
+              {location?.place}
+            </option>
           ))}
         </select>
       </label>
       <button className="rounded-xl bg-primary px-7 py-3 text-sm font-extrabold text-white hover:bg-primary-hover">
-        Find workers
+        Find Services
       </button>
     </form>
   );

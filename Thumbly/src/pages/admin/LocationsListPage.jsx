@@ -19,7 +19,7 @@ export default function LocationsListPage({
     try {
       setLocationDataLoading(true)
       const data =await getAllLocations({page:page,limit:5,search:searhFilter,status:statusFilter})
-      console.log(data?.data);
+      console.log(data);
       setLocationData(data?.data)
     } catch (error) {
       console.error(error?.response?.data?.message || error.message)

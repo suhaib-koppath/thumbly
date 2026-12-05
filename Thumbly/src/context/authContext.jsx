@@ -7,8 +7,6 @@ import {
   useState,
 } from "react";
 import { getUserProfile } from "../features/auth/authApis";
-import { useNavigate } from "react-router-dom";
-
 const AuthContext = createContext(null);
 
 /**

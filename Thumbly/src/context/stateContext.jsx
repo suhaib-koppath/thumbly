@@ -3,6 +3,8 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { getServices } from "../features/service/serviceApis";
 import { getTopServiceProviders } from "../features/providers/providers";
 import contactInfoApis from "../features/contactInfo/contactInfoApis";
+import { sendClientEnvironmentInfo } from "../utils/webVisitors";
+import { useLocationContext } from "./locationContext";
 
 const StateContext = createContext(null);
 
@@ -20,13 +22,15 @@ export function StateProvider({ children }) {
   const [contactInfo, setContactInfo] = useState({});
   const [contactInfoLoading, setContactInfoLoading] = useState(true);
 
-  useEffect(() => {
-    fetchSearvices();
-  }, [currentLocation?._id, searchQuery]);
+  const { activeLocation } = useLocationContext();
 
+  useEffect(() => {
+    // console.log("Active location changed:", activeLocation);
+    if (activeLocation) fetchSearvices();
+  }, [currentLocation, searchQuery, activeLocation]);
 
   const [isOnline, setIsOnline] = useState(
-    typeof navigator !== "undefined" ? navigator.onLine : true
+    typeof navigator !== "undefined" ? navigator.onLine : true,
   );
 
   useEffect(() => {
@@ -42,12 +46,11 @@ export function StateProvider({ children }) {
     };
   }, []);
 
- 
-
   const fetchSearvices = async () => {
     try {
-      setHomeDataLoading(true);
+      // setHomeDataLoading(true);
       if (!currentLocation) return;
+      if (!activeLocation) return;
       const [servicesData, topProvidersData] = await Promise.all([
         getServices({
           page: 1,
@@ -67,7 +70,7 @@ export function StateProvider({ children }) {
     } catch (error) {
       console.error(error?.response?.data || error.message);
     } finally {
-      setHomeDataLoading(false);
+      // setHomeDataLoading(false);
     }
   };
 
@@ -75,15 +78,20 @@ export function StateProvider({ children }) {
     fetchContactInfo();
   }, []);
 
-  const fetchContactInfo = async () => {''
+  useEffect(() => {
+    if (activeLocation) sendClientEnvironmentInfo({ activeLocation });
+  }, [activeLocation]);
+
+  const fetchContactInfo = async () => {
+    "";
     try {
-      setContactInfoLoading(true)
-      const contactInfo = await contactInfoApis.getPrimaryContact()
-      setContactInfo(contactInfo.data)
+      setContactInfoLoading(true);
+      const contactInfo = await contactInfoApis.getPrimaryContact();
+      setContactInfo(contactInfo.data);
     } catch (error) {
       console.error(error?.response?.data || error.message);
     } finally {
-      setContactInfoLoading(false)
+      setContactInfoLoading(false);
     }
   };
   const value = {
@@ -93,11 +101,11 @@ export function StateProvider({ children }) {
     searchQuery,
     setSearchQuery,
     homePageData,
-    setHomePageData,
+    // setHomePageData,
     contactInfo,
     setContactInfo,
     contactInfoLoading,
-    isOnline
+    isOnline,
   };
 
   return (

@@ -46,19 +46,25 @@ async function createNewLocation(req, res) {
 }
 async function getAllLocations(req, res) {
   try {
-    const {page,limit,search="",status=""} = req.query
-    let filter={}
-    if(status){
-      filter.status=status.trim()
+    const { page, limit, search = "", status = "", lat, lng } = req.query;
+
+    const filter = {};
+    if (status && typeof status === "string" && status.trim()) {
+      filter.status = status.trim();
     }
-    const locations = await allLocation({page,limit,search},filter);
-    return res.status(201).json({
+
+    const locations = await allLocation(
+      { page, limit, search, lat, lng },
+      filter
+    );
+
+    return res.status(200).json({
       success: true,
       message: "Fetch All Location",
       data: locations,
     });
   } catch (error) {
-    return res.status(201).json({
+    return res.status(500).json({
       success: false,
       message: "Server Error",
       error: error.message,

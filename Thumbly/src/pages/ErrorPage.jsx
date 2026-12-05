@@ -20,21 +20,16 @@ const {message} = useParams(); // Get the error message from the URL parameters
 
         {/* Big 404 Display */}
         <div className="relative mb-4 select-none">
-          <h1 className="text-8xl sm:text-9xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-purple-200/70 drop-shadow-sm">
+          <h1 className="text-9xl sm:text-[155px] font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-purple-200 to-purple-200/70 drop-shadow-sm">
             404
           </h1>
         </div>
 
         {/* Main Heading */}
-        <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mb-4">
+        <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mb-8">
           {error || message || "We couldn’t find that page."}
         </h2>
 
-        {/* Subtext */}
-        <p className="text-sm sm:text-base text-purple-100/90 max-w-lg mx-auto mb-8 leading-relaxed">
-          The link might be broken or the page may have moved. Let’s get you
-          back to finding trusted local workers near you.
-        </p>
 
         {/* Action Buttons matching Home Page CTA styles */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto mb-10">
@@ -64,7 +59,7 @@ const {message} = useParams(); // Get the error message from the URL parameters
         </div>
 
         {/* Floating Quick-Help Card matching "Local workers" badge */}
-        <div className="bg-white text-slate-900 rounded-2xl p-4 sm:px-6 sm:py-4 shadow-xl max-w-md w-full flex items-center justify-between gap-4 border border-purple-100">
+        {/* <div className="bg-white text-slate-900 rounded-2xl p-4 sm:px-6 sm:py-4 shadow-xl max-w-md w-full flex items-center justify-between gap-4 border border-purple-100">
           <div className="flex items-center gap-3 text-left">
             <div className="w-10 h-10 rounded-xl bg-purple-100 text-[#4318D1] flex items-center justify-center shrink-0">
               <Search className="w-5 h-5" />
@@ -85,7 +80,7 @@ const {message} = useParams(); // Get the error message from the URL parameters
           >
             Find workers
           </Link>
-        </div>
+        </div> */}
       </div>
     </div>
   );

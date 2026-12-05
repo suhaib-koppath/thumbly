@@ -1,11 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import SiteLayout from "./components/SiteLayout";
 import HomePage from "./pages/HomePage";
-import DemoAuthProvider from "./components/DemoAuthProvider";
 import AdminDataProvider from "./components/AdminDataProvider";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 import { Toaster } from "react-hot-toast";
-import { AuthProvider } from "./context/authContext";
 import AdminLayout from "./components/AdminLayout";
 import AdminLoginPage from "./pages/AdminLoginPage";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
@@ -26,22 +24,18 @@ import GoogleCallbackPage from "./pages/GoogleCallbackPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
-import AdminAuthProvider from "./components/AdminAuthProvider";
 import LocationFormPage from "./pages/admin/Form/LocationFormPage";
-import { StateProvider } from "./context/stateContext";
 import AdminContactInfo from "./pages/admin/AdminContactInfo";
 import AdminSuggestionsPage from "./pages/admin/AdminSuggestionsPage";
 import LoadingPage from "./pages/LoadingPage";
 import AuthSuccessPage from "./pages/AuthSuccess";
 import ErrorPage from "./pages/ErrorPage";
+import LocationGatePage from "./pages/LocationGatePage";
 export default function App() {
   return (
     // <DemoAuthProvider>
     //   <AdminAuthProvider>
         <AdminDataProvider>
-          <AuthProvider>
-            <StateProvider>
-              <BrowserRouter>
                 <Routes>
                   <Route path="/admin/login" element={<AdminLoginPage />} />
                   <Route element={<AdminProtectedRoute />}>
@@ -139,6 +133,7 @@ export default function App() {
                   <Route path="/auth/success" element={<AuthSuccessPage />} />
                   <Route path="/error/:message" element={<ErrorPage />} />
                   <Route path="/error" element={<ErrorPage />} />
+                  <Route path="/location-gate" element={<LocationGatePage />} />
                 </Routes>
 
                 <Toaster
@@ -165,9 +160,6 @@ export default function App() {
                     },
                   }}
                 />
-              </BrowserRouter>
-            </StateProvider>
-          </AuthProvider>
          </AdminDataProvider>
     //   </AdminAuthProvider>
     // </DemoAuthProvider>

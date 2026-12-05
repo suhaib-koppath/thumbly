@@ -25,12 +25,14 @@ async function fetchServices(targetPage = page, shouldReset = false) {
 
   try {
     setIsLoading(true);
+    // console.log( currentLocation)
     const data = await getServices({
       page: targetPage,
-      limit: 20,
+      limit: 10,
       search: searchQuery,
-      locationsId: currentLocation,
+      locationId: currentLocation,
     });
+    // console.log("Fetched services data:", data);
 
     const pagination = data?.data?.pagination;
     const incomingServices = Array.isArray(data?.data?.services)
