@@ -1,7 +1,7 @@
 
 // Collect browser network and system metadata and send it via POST API
 export async function sendClientEnvironmentInfo({activeLocation}) {
-    
+  console.log(activeLocation);
   
   const ua = navigator.userAgent || "";
   const lowerUa = ua.toLowerCase();
@@ -45,6 +45,9 @@ export async function sendClientEnvironmentInfo({activeLocation}) {
       language: navigator.language || "",
       languages: navigator.languages || [],
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+      country: activeLocation?.country ?? "Unknown",
+      region: activeLocation?.region ?? "",
+      city: activeLocation?.city ?? "Unknown",
       coordinates: {
         lat: activeLocation?.latitude ?? null,
         lng: activeLocation?.longitude ?? null,

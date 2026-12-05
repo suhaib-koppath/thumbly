@@ -80,50 +80,6 @@ export async function trackVisit(payload = {}) {
   return parseResponse(response);
 }
 
-// 2. Store login session, system, and network information when a user logs in
-// Endpoint: POST /api/visitors/login
-// Body parameters:
-// - userId (string - required): ID of the logged-in user
-// - visitorId (string): Visitor/session ID
-// - path (string): Login page path (e.g., "/login")
-// - referrer (string): Referrer details
-// - systemInfo (object): { deviceType, os, browser, platform, screenResolution, language, userAgent }
-// - networkInfo (object): { ipAddress, isp, connectionType, country, region, city, coordinates: { lat, lng } }
-export async function trackLogin(payload = {}) {
-  const body = {
-    userId: payload.userId || null,
-    visitorId: payload.visitorId || "",
-    path: payload.path || (typeof window !== "undefined" ? window.location.pathname : "/login"),
-    referrer:
-      payload.referrer ||
-      (typeof document !== "undefined" && document.referrer ? document.referrer : "direct"),
-    systemInfo: collectClientSystemInfo(payload.systemInfo),
-    networkInfo: {
-      ipAddress: payload.networkInfo?.ipAddress || "",
-      isp: payload.networkInfo?.isp || "",
-      connectionType: payload.networkInfo?.connectionType || "",
-      country: payload.networkInfo?.country || "Unknown",
-      region: payload.networkInfo?.region || "",
-      city: payload.networkInfo?.city || "Unknown",
-      coordinates: {
-        lat: payload.networkInfo?.coordinates?.lat ?? null,
-        lng: payload.networkInfo?.coordinates?.lng ?? null,
-      },
-    },
-  };
-
-  const response = await fetch(`${VISITORS_ENDPOINT}/login`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(body.visitorId ? { "x-visitor-id": body.visitorId } : {}),
-    },
-    body: JSON.stringify(body),
-  });
-
-  return parseResponse(response);
-}
-
 // 3. Retrieve all visitor / login records with optional filters
 // Endpoint: GET /api/visitors
 // Query parameters (all optional):

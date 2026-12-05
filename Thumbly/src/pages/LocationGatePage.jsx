@@ -1,11 +1,12 @@
 import React from "react";
 import { MapPin, RefreshCw, AlertTriangle, Navigation, Compass } from "lucide-react";
 import { useLocationContext } from "../context/locationContext";
+import ManualLocationSearch from "../components/ManualLocationSearch";
 
 
 
 export default function LocationGatePage(
-  onSelectManual,
+  
 ) {
   const { isError, isFetching, error, refreshLocation } = useLocationContext();
 
@@ -53,7 +54,7 @@ export default function LocationGatePage(
             )}
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-4 pt-1">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               <button
                 type="button"
                 onClick={refreshLocation}
@@ -72,28 +73,21 @@ export default function LocationGatePage(
                 </span>
               </button>
 
-              {/* {onSelectManual && (
-                <button
-                  type="button"
-                  onClick={onSelectManual}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 text-white font-semibold text-sm sm:text-base transition cursor-pointer"
-                >
-                  <Navigation className="w-4 h-4" />
-                  <span>Choose location manually</span>
-                </button>
-              )} */}
+              {!isFetching && (
+                <ManualLocationSearch />
+              )}
             </div>
           </div>
 
           {/* Right Column: Visual Card + Floating Status Badge */}
           <div className="lg:col-span-5 relative">
             <div className="rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-6 sm:p-8 shadow-2xl">
-              <div className="rounded-2xl bg-gradient-to-br from-white to-purple-50 text-slate-900 p-6 sm:p-8 min-h-[260px] flex flex-col justify-between relative overflow-hidden">
+              <div className="rounded-2xl bg-gradient-to-br from-white to-purple-50 text-slate-900 p-6 sm:p-8 min-h-[260px] flex flex-col justify-between relative overflow-hidden relative">
                 {/* Subtle decorative circle */}
                 <div className="w-44 h-44 rounded-full bg-[#7905FC]/10 absolute -top-12 -right-12 pointer-events-none" />
 
                 <div className="flex items-center justify-between relative z-10">
-                  <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-[#7905FC]">
+                  <span className="absolute -left-20 -top-20 text-xs font-semibold -rotate-12 h-40 w-60 uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-[#7905FC]">
                     {isError ? "Action Needed" : "GPS + Reverse Geocode"}
                   </span>
                   <span className="text-xs text-slate-500 font-medium">
@@ -146,7 +140,7 @@ export default function LocationGatePage(
             </div>
 
             {/* Bottom-Left Floating White Card (Matches screenshot's "Local workers" badge) */}
-            <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:-left-5 bg-white text-slate-900 rounded-2xl px-4 py-3 shadow-xl border border-slate-100 flex items-center gap-3">
+            <div className="hidden sm:flex mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:-left-5 bg-white text-slate-900 rounded-2xl px-4 py-3 shadow-xl border border-slate-100  items-center gap-3 rotate-z-3">
               <div className="w-10 h-10 rounded-xl bg-purple-100 text-[#7905FC] flex items-center justify-center shrink-0">
                 <MapPin className="w-5 h-5" />
               </div>
