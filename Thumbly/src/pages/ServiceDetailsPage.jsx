@@ -119,7 +119,7 @@ export default function ServiceDetailsPage() {
           {detailData?.providers?.providers?.length ? (
             <div className="grid gap-5 lg:grid-cols-3">
               {detailData?.providers?.providers?.map((worker) => (
-                <ProviderCard key={worker._id} provider={worker} />
+                <ProviderCard key={worker._id} provider={worker} serviceName={detailData?.srevice.title} />
               ))}
             </div>
           ) : (

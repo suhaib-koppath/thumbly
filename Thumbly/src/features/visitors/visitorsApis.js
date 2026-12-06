@@ -1,4 +1,6 @@
+import api from "../../lib/axios";
 
+const VISIT = "/visitors";
 function buildQueryString(params = {}) {
   const searchParams = new URLSearchParams();
 
@@ -68,16 +70,9 @@ export async function trackVisit(payload = {}) {
     },
   };
 
-  const response = await fetch(`${VISITORS_ENDPOINT}/visit`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(body.visitorId ? { "x-visitor-id": body.visitorId } : {}),
-    },
-    body: JSON.stringify(body),
-  });
+  const response = await api.post(`${VISIT}/visit`, payload);
 
-  return parseResponse(response);
+  return response?.data;
 }
 
 // 3. Retrieve all visitor / login records with optional filters
@@ -101,7 +96,7 @@ export async function getAllVisitorLogs(params = {}) {
     endDate: params.endDate ?? "",
   });
 
-  const response = await fetch(`${VISITORS_ENDPOINT}${queryString}`, {
+  const response = await api(`${VISIT}${queryString}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -120,7 +115,7 @@ export async function getVisitorLogById(id) {
     throw new Error("Visitor log ID ആവശ്യമാണ്.");
   }
 
-  const response = await fetch(`${VISITORS_ENDPOINT}/${encodeURIComponent(id)}`, {
+  const response = await api(`${VISIT}/${encodeURIComponent(id)}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -145,7 +140,7 @@ export async function getVisitorGraphCoordinates(params = {}) {
     endDate: params.endDate ?? "",
   });
 
-  const response = await fetch(`${VISITORS_ENDPOINT}/graph/coordinates${queryString}`, {
+  const response = await api(`${VISIT}/graph/coordinates${queryString}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -164,7 +159,7 @@ export async function getVisitorMapCoordinates(params = {}) {
     eventType: params.eventType ?? "",
   });
 
-  const response = await fetch(`${VISITORS_ENDPOINT}/graph/map${queryString}`, {
+  const response = await api(`${VISIT}/graph/map${queryString}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -176,7 +171,6 @@ export async function getVisitorMapCoordinates(params = {}) {
 
 const visitorsService = {
   trackVisit,
-  trackLogin,
   getAllVisitorLogs,
   getVisitorLogById,
   getVisitorGraphCoordinates,

@@ -1,8 +1,9 @@
+import { trackVisit } from "../features/visitors/visitorsApis";
 
 // Collect browser network and system metadata and send it via POST API
-export async function sendClientEnvironmentInfo({activeLocation}) {
+export async function sendClientEnvironmentInfo({ activeLocation }) {
   console.log(activeLocation);
-  
+
   const ua = navigator.userAgent || "";
   const lowerUa = ua.toLowerCase();
   // Detect deviceType on the client
@@ -70,6 +71,8 @@ export async function sendClientEnvironmentInfo({activeLocation}) {
   };
   console.log(payload);
 
-  //   const response = await axios.post(`${apiBaseUrl}/api/client-info`, payload);
-  //   return response.data;
+  const response = await trackVisit(payload);
+  console.log("Visitor tracking response:", response);
+  
+  return response;
 }
