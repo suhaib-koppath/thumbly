@@ -1,10 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowRight, MapPin, Phone, Users } from "lucide-react";
 import ProviderCard from "../components/ProviderCard";
-import { providers, services } from "../data/directory";
 import { useEffect, useState } from "react";
 import { getServiceBySlug } from "../features/service/serviceApis";
-import LoadingAnimation from "../components/LoadingAnimation";
 import normalizeList from "../utils/normalizeList";
 import { getServiceProvidersByServiceSlug } from "../features/providers/providers";
 import LoadingPage from "./LoadingPage";
@@ -119,7 +117,7 @@ export default function ServiceDetailsPage() {
           {detailData?.providers?.providers?.length ? (
             <div className="grid gap-5 lg:grid-cols-3">
               {detailData?.providers?.providers?.map((worker) => (
-                <ProviderCard key={worker._id} provider={worker} />
+                <ProviderCard key={worker._id} provider={worker} serviceName={detailData?.srevice.title} />
               ))}
             </div>
           ) : (
