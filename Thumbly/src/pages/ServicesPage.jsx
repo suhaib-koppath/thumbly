@@ -20,21 +20,20 @@ export default function ServicesPage() {
     queryFn: async ({ pageParam }) => {
       const res = await getServices({
         page: pageParam,
-        limit: 1,
+        limit: 16,
         search: searchQuery,
         locationId,
       });
       return res?.data;
     },
     getNextPageParam: (lastPage) => {
+      console.log(lastPage?.pagination?.totalPages)
       const pagination = lastPage?.pagination;
       const page = pagination?.page ?? 1;
       const totalPages = pagination?.totalPages ?? 1;
-
       if (page < totalPages) {
         return page + 1;
       }
-
       return undefined;
     },
   });
@@ -81,7 +80,6 @@ export default function ServicesPage() {
         ((window.scrollY + window.innerHeight) /
           document.documentElement.scrollHeight) *
         100;
-
       if (scrollPercentage >= 75 && hasNextPage && !isFetchingNextPage) {
         fetchNextPage();
       }
@@ -91,7 +89,6 @@ export default function ServicesPage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  if (isLoading) return <LoadingPage />;
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
@@ -128,7 +125,12 @@ export default function ServicesPage() {
               error?.message ||
               "Could not load services. Please try again."}
           </p>
-        ) : services.length > 0 ? (
+        ) : isLoading?
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          { [1,2,3,4].map(item => <LoadingPage key={item} type={"ServiceCard"} />)}
+        </div>
+       
+        :services.length > 0 ? (
           <>
             <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {services.map((service, index) => (
@@ -139,16 +141,13 @@ export default function ServicesPage() {
               ))}
             </div>
 
-            {!hasNextPage&&isFetchingNextPage && (
-              <p className="mt-6 text-center text-sm text-body">
-                Loading more services...
-              </p>
-            )}
+            
           </>
         ) : (
           <p className="mt-5 rounded-2xl border border-dashed border-border py-12 text-center text-body">
             No services match your search. Try another term.
           </p>
+         
         )}
       </section>
     </main>
