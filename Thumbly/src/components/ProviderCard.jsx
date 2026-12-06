@@ -7,7 +7,7 @@ import { useStateContext } from "../context/stateContext";
 export default function ProviderCard({ provider, serviceName }) {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const {contactInfo} = useStateContext();
+  const { contactInfo } = useStateContext();
 
   const locationsText = normalizeList(provider?.locations).join(", ") || "—";
   const services = Array.isArray(provider?.services) ? provider.services : [];
@@ -25,7 +25,9 @@ export default function ProviderCard({ provider, serviceName }) {
     }
 
     // Format the provider's phone number by removing non-digits and adding the 91 country code if needed
-    const rawPhone = String( contactInfo?.whatsappNumber || provider?.phone || "").replace(/\D/g, "");
+    const rawPhone = String(
+      contactInfo?.whatsappNumber || provider?.phone || "",
+    ).replace(/\D/g, "");
     const formattedPhone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
 
     // Validate that a valid phone number exists before proceeding
