@@ -50,10 +50,9 @@ function CustomChartTooltip({ active, payload, label }) {
 }
 
 export default function VisitorActivityChart({
-  data = DEFAULT_DATA,
+  apiData = DEFAULT_DATA,
   title = "Visits vs Logins",
   defaultChartType = "area", // "area" | "bar"
-  height = 340,
 }) {
   // Toggle between area chart and grouped bar chart
   const [chartType, setChartType] = useState(defaultChartType);
@@ -61,7 +60,11 @@ export default function VisitorActivityChart({
   const [showVisits, setShowVisits] = useState(true);
   const [showLogins, setShowLogins] = useState(true);
 
-  const safeData = Array.isArray(data) ? data : [];
+  
+    console.log("apiData =", apiData);
+  const safeData = Array.isArray(apiData?.coordinates
+) ? apiData?.coordinates
+ : [];
 
   if (safeData.length === 0) {
     return (
