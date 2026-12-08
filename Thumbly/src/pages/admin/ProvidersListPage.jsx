@@ -7,6 +7,7 @@ import {
 } from "../../features/providers/providers";
 import toast from "react-hot-toast";
 import normalizeList from "../../utils/normalizeList";
+import ServiceProviderMobileCards from "../../components/ServiceProviderMobileCards";
 
 /**
  * Admin Service Providers directory table page.
@@ -127,7 +128,7 @@ export default function ProvidersListPage({}) {
                 className="capitalize w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-slate-300 focus:outline-none sm:w-36"
               >
                 {serviceProvider?.filters?.statuses?.map((status) => (
-                  <option value={status.value}>{status.label}</option>
+                  <option key={status._id || status.value}  value={status.value}>{status.label}</option>
                 ))}
               </select>
 
@@ -139,7 +140,7 @@ export default function ProvidersListPage({}) {
               >
                 <option value="">All services</option>
                 {serviceProvider?.filters?.services?.map((service) => (
-                  <option value={service._id}>{service.title}</option>
+                  <option key={service._id || service.title} value={service._id}>{service.title}</option>
                 ))}
               </select>
 
@@ -151,7 +152,7 @@ export default function ProvidersListPage({}) {
               >
                 <option value="">All locations</option>
                 {serviceProvider?.filters?.locations?.map((location) => (
-                  <option value={location._id}>{location.place}</option>
+                  <option key={location._id || location.title} value={location._id}>{location.place}</option>
                 ))}
               </select>
             </div>
@@ -159,7 +160,7 @@ export default function ProvidersListPage({}) {
 
           {/* Table */}
           <div className="overflow-x-auto">
-            <table className="capitalize w-full border-collapse text-left">
+            <table className="hidden sm:block capitalize w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-100 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
                   <th className="py-3 pr-4">Provider</th>
@@ -263,6 +264,7 @@ export default function ProvidersListPage({}) {
                 )}
               </tbody>
             </table>
+            <ServiceProviderMobileCards providers={serviceProvider?.data} onEdit={handleEdit} onDelete={handleDeleteClick} />
           </div>
 
           {/* Footer + Pagination */}

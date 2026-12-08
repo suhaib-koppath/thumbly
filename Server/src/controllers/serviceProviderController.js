@@ -34,7 +34,7 @@ class ServiceProviderController {
         { _id: { $in: req.body?.services } },
         {
           $addToSet: {
-            providers: id,
+            providers: provider._id,
           },
         },
       );
@@ -191,6 +191,7 @@ class ServiceProviderController {
         data: providers,
       });
     } catch (error) {
+      console.log(error.message);
       return res.status(500).json({
         success: false,
         message: error.message,
