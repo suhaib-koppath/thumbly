@@ -18,7 +18,7 @@ const readToken = require('../utils/readToken');
 
       // Check if Authorization header exists and starts with 'Bearer '
       if (authHeader && authHeader.startsWith('Bearer ')) {
-        const token =readToken(request);
+        const token =readToken(req);
 
         // Verify the JWT token using the secret key
         const decoded = jwt.verify(token, process.env.JWT_SECRET);

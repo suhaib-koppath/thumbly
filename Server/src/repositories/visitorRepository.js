@@ -170,36 +170,138 @@ class VisitorRepository {
   }
 
   // Get geo map coordinates (lat/lng points with count) for map visualization
-  async getGeoCoordinates({ eventType = "" } = {}) {
+  async getGeoCoordinates({
+    eventType = "",
+    startDate = null,
+    endDate = null,
+  } = {}) {
+    // Base filter: ensure valid latitude and longitude exist
     const matchStage = {
       "networkInfo.coordinates.lat": { $ne: null },
       "networkInfo.coordinates.lng": { $ne: null },
     };
 
+    // Filter by event type ("visit" or "login") if specified
     if (eventType === "visit" || eventType === "login") {
       matchStage.eventType = eventType;
     }
 
+    // Filter by createdAt date range if startDate and/or endDate is provided
+    if (startDate || endDate) {
+      matchStage.createdAt = {};
+
+      if (startDate) {
+        const start = new Date(startDate);
+        // Set start of the day (00:00:00.000) if a date string like "2026-12-01" is passed
+        if (typeof startDate === "string" && startDate.length <= 10) {
+          start.setHours(0, 0, 0, 0);
+        }
+        if (!Number.isNaN(start.getTime())) {
+          matchStage.createdAt.$gte = start;
+        }
+      }
+
+      if (endDate) {
+        const end = new Date(endDate);
+        // Include the entire end day (23:59:59.999) if a date string like "2026-12-08" is passed
+        if (typeof endDate === "string" && endDate.length <= 10) {
+          end.setHours(23, 59, 59, 999);
+        }
+        if (!Number.isNaN(end.getTime())) {
+          matchStage.createdAt.$lte = end;
+        }
+      }
+
+      // Remove empty createdAt object if neither date was valid
+      if (Object.keys(matchStage.createdAt).length === 0) {
+        delete matchStage.createdAt;
+      }
+    }
+
     const points = await VisitorLog.aggregate([
+      // 1. Filter visitor logs by coordinates, eventType, and date range
       { $match: matchStage },
+
+      // 2. Group logs by coordinates, location details, userId, and event type
       {
         $group: {
           _id: {
             lat: "$networkInfo.coordinates.lat",
             lng: "$networkInfo.coordinates.lng",
-            city: "$networkInfo.city",
+            place: "$networkInfo.place",
             country: "$networkInfo.country",
+            userId: "$userId",
+            visiterType: "$eventType",
           },
+          // Count total visits per grouped entry
           count: { $sum: 1 },
         },
       },
+
+      // 3. Populate user details from the "users" collection if userId exists
+      {
+        $lookup: {
+          from: "users",
+          let: { uid: "$_id.userId" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    // Skip lookup when userId is null or empty
+                    { $ne: ["$$uid", null] },
+                    { $ne: ["$$uid", ""] },
+                    {
+                      // Safely match whether userId is stored as ObjectId or String
+                      $eq: [
+                        "$_id",
+                        {
+                          $cond: [
+                            { $eq: [{ $type: "$$uid" }, "string"] },
+                            { $toObjectId: "$$uid" },
+                            "$$uid",
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
+            },
+            // Select only the required fields (1 = include)
+            {
+              $project: {
+                _id: 1,
+                fullName: 1,
+                email: 1,
+                imageUrl: 1,
+              },
+            },
+          ],
+          as: "userDetails",
+        },
+      },
+
+      // 4. Convert userDetails array into a single object (keep null for anonymous visitors)
+      {
+        $unwind: {
+          path: "$userDetails",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+
+      // 5. Shape the final output structure
       {
         $project: {
           _id: 0,
           x: "$_id.lng",
           y: "$_id.lat",
-          city: "$_id.city",
+          place: "$_id.place",
           country: "$_id.country",
+          userId: "$_id.userId",
+          // Return full populated user details if available, otherwise null
+          userDetails: { $ifNull: ["$userDetails", null] },
+          visiterType: "$_id.visiterType",
           count: 1,
         },
       },

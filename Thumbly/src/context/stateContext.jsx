@@ -79,7 +79,7 @@ export function StateProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (activeLocation) sendClientEnvironmentInfo({ activeLocation });
+    if (activeLocation ) sendClientEnvironmentInfo({ activeLocation });
   }, [activeLocation]);
 
   const fetchContactInfo = async () => {

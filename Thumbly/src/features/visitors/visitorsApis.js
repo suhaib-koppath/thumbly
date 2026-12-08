@@ -133,21 +133,9 @@ export async function getVisitorLogById(id) {
 // - startDate (string): Start date (optional)
 // - endDate (string): End date (optional)
 export async function getVisitorGraphCoordinates(params = {}) {
-  const queryString = buildQueryString({
-    groupBy: params.groupBy ?? "day",
-    eventType: params.eventType ?? "",
-    startDate: params.startDate ?? "",
-    endDate: params.endDate ?? "",
-  });
+  const response = await api.get(`${VISIT}/graph/coordinates`);
 
-  const response = await api(`${VISIT}/graph/coordinates${queryString}`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-
-  return parseResponse(response);
+  return response?.data;
 }
 
 // 6. Retrieve location coordinates (x: lng, y: lat) for plotting on maps / scatter plots
@@ -155,18 +143,8 @@ export async function getVisitorGraphCoordinates(params = {}) {
 // Query parameters:
 // - eventType (string): "visit" or "login" (optional)
 export async function getVisitorMapCoordinates(params = {}) {
-  const queryString = buildQueryString({
-    eventType: params.eventType ?? "",
-  });
-
-  const response = await api(`${VISIT}/graph/map${queryString}`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-
-  return parseResponse(response);
+  const response = await api.get(`${VISIT}/graph/map`);
+  return response.data;
 }
 
 const visitorsService = {
