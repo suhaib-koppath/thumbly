@@ -73,7 +73,7 @@ class VisitorRepository {
   // groupBy: "day" | "hour" | "month" | "device" | "country"
   async getGraphCoordinates({
     groupBy = "day",
-    eventType = "",
+    eventType = "login",
     startDate = "",
     endDate = "",
   } = {}) {

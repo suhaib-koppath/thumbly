@@ -150,7 +150,6 @@ export default function VisitorMap({ apiData = DUMMY_RESPONSE }) {
 
   // Initialize Leaflet map instance and zoom listener once on mount
   useEffect(() => {
-    console.log("apiData =", apiData);
 
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
@@ -264,7 +263,7 @@ export default function VisitorMap({ apiData = DUMMY_RESPONSE }) {
   return (
     <div className="space-y-3 h-full">
       {/* Top control bar for point summary, zoom indicator, and user filter */}
-      <div className="h-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 shadow-xs">
+      <div className="h-20 sm:h-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 shadow-xs">
         <div className="flex items-center gap-3 text-xs text-slate-600">
           <span className="font-semibold text-slate-800">
             Total Points: {filteredPoints.length}

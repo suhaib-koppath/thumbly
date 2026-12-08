@@ -9,7 +9,7 @@ import {
 import { Link } from "react-router-dom";
 import { useAdminData } from "../../components/AdminDataProvider";
 import VisitorMap from "../../components/adminComponents/VisitorMap";
-import { getVisitorMapCoordinates } from "../../features/visitors/visitorsApis";
+import { getVisitorGraphCoordinates, getVisitorMapCoordinates } from "../../features/visitors/visitorsApis";
 import { useQuery } from "@tanstack/react-query";
 import VisitorActivityChart from "../../components/adminComponents/VisitorActivityChart";
 export default function AdminDashboardPage() {
@@ -20,8 +20,18 @@ export default function AdminDashboardPage() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["visitorGraphCoordinates"],
+    queryKey: ["visitorGraphCoordinatesOne"],
     queryFn: getVisitorMapCoordinates,
+  });
+  // 2. Fetch graph coordinates
+  const {
+    data: graphCoordinates,
+    isLoading: isGraphLoading,
+    error: graphError,
+    refetch: refetchGraph,
+  } = useQuery({
+    queryKey: ["visitorGraphCoordinatesTwo"],
+    queryFn: () => getVisitorGraphCoordinates(),
   });
 
   const { data } = useAdminData();
@@ -128,7 +138,7 @@ export default function AdminDashboardPage() {
 
       <section className="grid gap-4 sm:grid-cols-2 h-[80vh]  sm:h-80">
         <VisitorMap apiData={graphMapLocations?.data} />
-        <VisitorActivityChart />
+        <VisitorActivityChart apiData={graphCoordinates?.data} />
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 mt-10">
