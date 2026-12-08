@@ -8,7 +8,22 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAdminData } from "../../components/AdminDataProvider";
+import VisitorMap from "../../components/adminComponents/VisitorMap";
+import { getVisitorMapCoordinates } from "../../features/visitors/visitorsApis";
+import { useQuery } from "@tanstack/react-query";
+import VisitorActivityChart from "../../components/adminComponents/VisitorActivityChart";
 export default function AdminDashboardPage() {
+  const {
+    data: graphMapLocations,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ["visitorGraphCoordinates"],
+    queryFn: getVisitorMapCoordinates,
+  });
+
   const { data } = useAdminData();
   const activeServices = data.services.filter(
     (item) => item.status === "Active",
@@ -22,7 +37,7 @@ export default function AdminDashboardPage() {
     data.locations.find((item) => item.id === id)?.name || id;
   const userName = (id) =>
     data.users.find((item) => item.id === id)?.name || "Unknown user";
-  const stats= [
+  const stats = [
     {
       label: "Total services",
       count: data.services.length,
@@ -110,7 +125,13 @@ export default function AdminDashboardPage() {
           Demo data · saved in this browser
         </span>
       </div>
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+
+      <section className="grid gap-4 sm:grid-cols-2 h-[80vh]  sm:h-80">
+        <VisitorMap apiData={graphMapLocations?.data} />
+        <VisitorActivityChart />
+      </section>
+
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 mt-10">
         {stats.map(({ label, count, icon: Icon, link }) => (
           <Link
             key={label}

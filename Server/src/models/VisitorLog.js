@@ -100,7 +100,17 @@ const visitorLogSchema = new mongoose.Schema(
         default: "",
         trim: true,
       },
-      city: {
+      place: {
+        type: String,
+        default: "Unknown",
+        trim: true,
+      },
+      district: {
+        type: String,
+        default: "Unknown",
+        trim: true,
+      },
+      fullAddress: {
         type: String,
         default: "Unknown",
         trim: true,

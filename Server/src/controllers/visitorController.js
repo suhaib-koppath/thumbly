@@ -80,7 +80,9 @@ class VisitorController {
         connectionType: req.body?.networkInfo?.connectionType || "",
         country: req.body?.networkInfo?.country || "Unknown",
         region: req.body?.networkInfo?.region || "",
-        city: req.body?.networkInfo?.city || "Unknown",
+        place: req.body?.networkInfo?.place || "Unknown",
+        district: req.body?.networkInfo?.district || "Unknown",
+        fullAddress: req.body?.networkInfo?.fullAddress || "Unknown",
         coordinates: {
           lat:
             typeof req.body?.networkInfo?.coordinates?.lat === "number"
@@ -210,8 +212,8 @@ class VisitorController {
   // GET /api/visitors/graph/map
   async getMapCoordinates(req, res) {
     try {
-      const { eventType = "" } = req.query;
-      const points = await visitorRepository.getGeoCoordinates({ eventType });
+      const { eventType = "",endDate,startDate } = req.query;
+      const points = await visitorRepository.getGeoCoordinates({ eventType,startDate,endDate });
 
       return res.status(200).json({
         success: true,

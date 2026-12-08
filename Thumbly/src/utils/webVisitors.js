@@ -48,6 +48,9 @@ export async function sendClientEnvironmentInfo({ activeLocation }) {
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "",
       country: activeLocation?.country ?? "Unknown",
       region: activeLocation?.region ?? "",
+      district: activeLocation?.district ?? "",
+      place: activeLocation?.place ?? "",
+      fullAddress: activeLocation?.fullAddress ?? "",
       city: activeLocation?.city ?? "Unknown",
       coordinates: {
         lat: activeLocation?.latitude ?? null,
