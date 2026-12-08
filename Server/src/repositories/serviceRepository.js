@@ -63,8 +63,8 @@ class ServiceRepository {
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limitNum)
-      .populate("locations");
-    // .populate("providers");
+      .populate("locations")
+    .populate("providers");
 
     // Execute the services query and total matching count in parallel
     const [services, totalCount] = await Promise.all([

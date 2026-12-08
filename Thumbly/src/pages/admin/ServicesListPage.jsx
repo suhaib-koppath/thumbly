@@ -3,6 +3,7 @@ import { Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { deleteService, getServices } from "../../features/service/serviceApis";
 import toast from "react-hot-toast";
+import ServiceCards from "../../components/adminComponents/ServiceCardItem";
 
 /**
  * Admin Services directory table page.
@@ -123,7 +124,7 @@ export default function ServicesListPage() {
           {/* Services Table */}
           <div className="overflow-x-auto">
             <table
-              className="capitalize w-full border-collapse text-left"
+              className="hidden sm:block capitalize w-full border-collapse text-left"
               onClick={() => console.log(services)}
             >
               <thead>
@@ -219,6 +220,7 @@ export default function ServicesListPage() {
                 )}
               </tbody>
             </table>
+            <ServiceCards services={services} editeServices={editeServices} handleDeleteClick={handleDeleteClick} />
           </div>
 
           {/* Footer: Summary + Pagination */}
